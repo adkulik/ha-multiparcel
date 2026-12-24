@@ -157,7 +157,8 @@ class ParcelBook:
             changed = True
             if new == STATUS_DELIVERED:
                 parcel["delivered"] = True
-                parcel["delivered_at"] = state.last_event_at or when.isoformat()
+                # some couriers tell no time; if we have not been watching, we do not know it either
+                parcel["delivered_at"] = state.last_event_at or (None if parcel.get("quiet") else when.isoformat())
                 changes.append("delivered")
             else:
                 changes.append("status_changed")
@@ -192,7 +193,7 @@ class ParcelBook:
             if parcel["hidden"]:
                 gone = now - datetime.fromisoformat(parcel["hidden_at"]) > KEEP_HIDDEN
             elif parcel["delivered"]:
-                gone = now - datetime.fromisoformat(parcel["delivered_at"]) > KEEP_DELIVERED
+                gone = now - datetime.fromisoformat(parcel["delivered_at"] or parcel["updated_at"]) > KEEP_DELIVERED
             elif parcel["status"] == STATUS_AT_PICKUP_POINT and (deadline := deadline_of(parcel, now)):
                 gone = now - deadline > KEEP_EXPIRED
             else:

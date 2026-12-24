@@ -87,3 +87,8 @@ async def test_set_carrier_and_archive(profile, seventeen):
     profile.set_carrier_by_tracking_number.assert_awaited_once_with("1000000001", 100280)
     await seventeen.async_archive("1000000001")
     profile.archive_package.assert_awaited_once_with("1000000001")
+
+
+async def test_archive_can_be_read(profile, seventeen):
+    await seventeen.async_states(True)
+    assert profile.packages.await_args.kwargs["show_archived"] is True

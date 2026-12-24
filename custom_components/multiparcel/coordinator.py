@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 import logging
+from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
@@ -39,9 +40,9 @@ class TrackingCoordinator(DataUpdateCoordinator[dict[str, TrackState]]):
 
     async def _async_update_data(self) -> dict[str, TrackState]:
         try:
-            states = await self.tracker.async_states()
+            states = await self._async_read()
             if await self._async_register_new(states):
-                states = await self.tracker.async_states()
+                states = await self._async_read()
             self._apply(states)
             await self._async_archive()
         except TrackerAuthError as err:
@@ -57,15 +58,30 @@ class TrackingCoordinator(DataUpdateCoordinator[dict[str, TrackState]]):
         self._failures = 0
         return states
 
+    def _follows(self, parcel: dict[str, Any]) -> bool:
+        """Whether 17TRACK can still tell us something about a parcel."""
+        carrier = carriers_for(self.manager.country).get(parcel["carrier_key"])
+        return not (parcel["hidden"] or parcel["delivered"] or parcel.get("source") == SOURCE_TEST
+                    or (carrier and not carrier.trackable))
+
+    async def _async_read(self) -> dict[str, TrackState]:
+        """The active parcels of the account, and ours from its archive: 17TRACK does not take a number twice."""
+        states = await self.tracker.async_states()
+        missing = {b for b, p in self.manager.book.parcels.items() if b not in states and self._follows(p)}
+        if missing:
+            archived = await self.tracker.async_states(True)
+            states |= {b: archived[b] for b in missing if b in archived}
+        return states
+
     async def _async_register_new(self, states: dict[str, TrackState]) -> bool:
         """Make sure 17TRACK knows our parcels. Returns whether it has a new one."""
         carriers = carriers_for(self.manager.country)
         added = 0
         for barcode, parcel in list(self.manager.book.parcels.items()):
             carrier = carriers.get(parcel["carrier_key"])
-            if (parcel.get("tracked") or parcel["hidden"] or parcel["delivered"]
-                    or parcel.get("source") == SOURCE_TEST or (carrier and not carrier.trackable)
-                    or parcel.get("tries", 0) >= MAX_TRIES):
+            if parcel.get("tracked") or not self._follows(parcel):
+                continue
+            if parcel.get("tries", 0) >= MAX_TRIES and barcode not in states:
                 continue
             code = carrier.seventeentrack if carrier else None
             try:

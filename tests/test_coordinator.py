@@ -122,3 +122,43 @@ async def test_status_change_fires_through_manager(hass, manager, tracker):
     tracker.async_states.return_value = {CODE: state()}
     await refresh(hass, manager)
     assert seen[0]["old_status"] == "registered" and seen[0]["new_status"] == "in_transit"
+
+
+def account(tracker, active, archived):
+    """The two lists of a 17TRACK account."""
+    async def states(archived_ones=False):
+        return dict(archived if archived_ones else active)
+    tracker.async_states.side_effect = states
+
+
+async def test_parcel_in_the_archive_of_the_account_is_found_there(hass, manager, tracker):
+    account(tracker, {}, {CODE: state("delivered")})  # 17TRACK would refuse it: "already exists"
+    await add(hass, manager)
+    tracker.async_register.assert_not_awaited()
+    assert [p["status"] for p in manager.parcels()] == ["delivered"]
+
+
+async def test_the_archive_is_only_read_for_a_missing_parcel(hass, manager, tracker):
+    account(tracker, {CODE: state()}, {})
+    await add(hass, manager)
+    await refresh(hass, manager)
+    assert not [c for c in tracker.async_states.await_args_list if c.args or c.kwargs]
+
+
+async def test_unknown_time_of_an_old_delivery_is_not_made_up(hass, manager, tracker):
+    from datetime import timedelta
+    account(tracker, {CODE: state("delivered")}, {})
+    await manager.async_process(GLS, *mail("hu/gls_point_info.txt"), now(), "en@pelda.hu", notify=False)
+    await refresh(hass, manager)
+    parcel, = manager.parcels()
+    assert parcel["delivered"] is True and parcel["delivered_at"] is None
+    assert manager.book.prune(now() + timedelta(days=2)) == []
+    assert manager.book.prune(now() + timedelta(days=4)) == [CODE]
+
+
+async def test_time_of_a_delivery_seen_live_is_when_it_was_seen(hass, manager, tracker):
+    account(tracker, {CODE: state()}, {})
+    await add(hass, manager)
+    account(tracker, {CODE: state("delivered")}, {})
+    await refresh(hass, manager)
+    assert manager.parcels()[0]["delivered_at"]

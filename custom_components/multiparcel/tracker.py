@@ -98,9 +98,9 @@ class SeventeenTrack:
         except NotLoggedInError as err:
             raise TrackerError("NotLoggedInError") from err
 
-    async def async_states(self) -> dict[str, TrackState]:
-        """Every parcel of the account that is not archived."""
-        packages = await self._call(lambda: self._profile.packages(show_archived=False, tz=self._time_zone))
+    async def async_states(self, archived: bool = False) -> dict[str, TrackState]:
+        """Every parcel of the account, either the active or the archived ones."""
+        packages = await self._call(lambda: self._profile.packages(show_archived=archived, tz=self._time_zone))
         return {p.tracking_number: _state(p) for p in packages}
 
     async def async_register(self, barcode: str, name: str | None, carrier: int | None) -> None:

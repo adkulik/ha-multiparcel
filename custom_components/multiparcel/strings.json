@@ -82,15 +82,15 @@
     },
     "abort": {
       "no_imap": "Add your mailbox with the IMAP integration first, then come back.",
-      "single_instance_allowed": "Multiparcel is already set up.",
+      "single_instance_allowed": "MultiParcel is already set up.",
       "reauth_successful": "Signed in again.",
       "reconfigure_successful": "The mailbox has been added.",
-      "microsoft_declined": "You have not allowed Multiparcel to read your mails, so nothing has changed.",
+      "microsoft_declined": "You have not allowed MultiParcel to read your mails, so nothing has changed.",
       "microsoft_expired": "The code has expired. Start again to get a new one.",
       "microsoft_failed": "Microsoft did not let the sign-in through. Try again later."
     },
     "progress": {
-      "microsoft_code": "Open [{url}]({url}), type in this code, and sign in with the account that your courier mails arrive to:\n\n# {code}\n\nMultiparcel can only read your mails. This window goes on by itself."
+      "microsoft_code": "Open [{url}]({url}), type in this code, and sign in with the account that your courier mails arrive to:\n\n# {code}\n\nMultiParcel can only read your mails. This window goes on by itself."
     }
   },
   "options": {
@@ -160,7 +160,7 @@
   },
   "exceptions": {
     "not_loaded": {
-      "message": "Multiparcel is not set up or not loaded."
+      "message": "MultiParcel is not set up or not loaded."
     },
     "invalid_number": {
       "message": "This does not look like a tracking number."
@@ -178,11 +178,11 @@
   "issues": {
     "unknown_forwarder": {
       "title": "Courier mail forwarded from an unknown address",
-      "description": "A courier mail was forwarded from {address}. If that is you, add the address to the forwarding addresses in the options of Multiparcel. If not, ignore this."
+      "description": "A courier mail was forwarded from {address}. If that is you, add the address to the forwarding addresses in the options of MultiParcel. If not, ignore this."
     },
     "ai_budget_exhausted": {
       "title": "Daily limit of AI requests reached",
-      "description": "Multiparcel sends at most {limit} mails a day to the AI. Further mails without a rule are skipped until tomorrow."
+      "description": "MultiParcel sends at most {limit} mails a day to the AI. Further mails without a rule are skipped until tomorrow."
     },
     "unreadable_parcel_mail": {
       "title": "A mail from {carrier} could not be read",

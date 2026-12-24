@@ -8,7 +8,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import MultiparcelEntity
+from .entity import MultiParcelEntity
 from .manager import ParcelManager
 
 EVENT_TYPES = ["registered", "status_changed", "delivered", "delivery_time_changed", "delayed", "pickup_deadline_soon"]
@@ -21,7 +21,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add: 
     async_add([ParcelEvent(entry.runtime_data)])
 
 
-class ParcelEvent(MultiparcelEntity, EventEntity):
+class ParcelEvent(MultiParcelEntity, EventEntity):
     """The latest thing that has happened to a parcel."""
 
     _attr_event_types = EVENT_TYPES

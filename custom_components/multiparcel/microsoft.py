@@ -1,6 +1,6 @@
 """Signing in to a personal Microsoft account with a code.
 
-The app registration is Multiparcel's own and has no secret, so its ID can stand here for everyone to see:
+The app registration is MultiParcel's own and has no secret, so its ID can stand here for everyone to see:
 it only names the program. What it may read is decided by the owner of the mailbox, on Microsoft's page.
 """
 from __future__ import annotations

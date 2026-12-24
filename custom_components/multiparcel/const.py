@@ -1,4 +1,4 @@
-"""Constants for Multiparcel."""
+"""Constants for MultiParcel."""
 from __future__ import annotations
 
 DOMAIN = "multiparcel"

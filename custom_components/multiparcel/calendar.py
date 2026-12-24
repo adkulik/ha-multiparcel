@@ -11,7 +11,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.util import dt as dt_util
 
 from .const import STATUS_AT_PICKUP_POINT
-from .entity import MultiparcelEntity
+from .entity import MultiParcelEntity
 from .manager import ParcelManager
 
 
@@ -37,7 +37,7 @@ def _moment(value: date | datetime) -> datetime:
     return value if isinstance(value, datetime) else dt_util.start_of_local_day(value)
 
 
-class Deliveries(MultiparcelEntity, CalendarEntity):
+class Deliveries(MultiParcelEntity, CalendarEntity):
     """What to be at home for, and until when to fetch the rest."""
 
     def __init__(self, manager: ParcelManager) -> None:

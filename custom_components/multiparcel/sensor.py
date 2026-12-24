@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
 from .const import STATUS_AT_PICKUP_POINT
-from .entity import MultiparcelEntity, arrives_today
+from .entity import MultiParcelEntity, arrives_today
 from .manager import ParcelManager
 
 
@@ -19,7 +19,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add: 
     async_add([IncomingParcels(manager), ArrivingToday(manager), AwaitingPickup(manager)])
 
 
-class _Count(MultiparcelEntity, SensorEntity):
+class _Count(MultiParcelEntity, SensorEntity):
     _attr_state_class = SensorStateClass.MEASUREMENT
     key = ""
 

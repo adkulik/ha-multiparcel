@@ -6,7 +6,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .entity import MultiparcelEntity, arrives_today
+from .entity import MultiParcelEntity, arrives_today
 from .manager import ParcelManager
 
 
@@ -15,7 +15,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry, async_add: 
     async_add([DeliveryToday(entry.runtime_data)])
 
 
-class DeliveryToday(MultiparcelEntity, BinarySensorEntity):
+class DeliveryToday(MultiParcelEntity, BinarySensorEntity):
     """On while a parcel should come today."""
 
     def __init__(self, manager: ParcelManager) -> None:

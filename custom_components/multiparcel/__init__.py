@@ -1,4 +1,4 @@
-"""Multiparcel: parcels from your inbox, tracked by 17TRACK."""
+"""MultiParcel: parcels from your inbox, tracked by 17TRACK."""
 from __future__ import annotations
 
 from datetime import timedelta
@@ -38,7 +38,7 @@ _LOGGER = logging.getLogger(__name__)
 CONFIG_SCHEMA = cv.config_entry_only_config_schema(DOMAIN)
 PLATFORMS = [Platform.BINARY_SENSOR, Platform.CALENDAR, Platform.EVENT, Platform.SENSOR]
 
-type MultiparcelEntry = ConfigEntry[ParcelManager]
+type MultiParcelEntry = ConfigEntry[ParcelManager]
 
 
 def _error(key: str) -> ServiceValidationError:
@@ -81,7 +81,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
         end = min(now + timedelta(hours=3), now.replace(hour=23, minute=59))
         manager().async_apply({
             "barcode": f"TEST{now:%H%M%S}", "status": STATUS_OUT_FOR_DELIVERY, "source": SOURCE_TEST,
-            "carrier_key": "other", "carrier": "Test", "sender": "Multiparcel",
+            "carrier_key": "other", "carrier": "Test", "sender": "MultiParcel",
             "planned_from": now.replace(second=0, microsecond=0).isoformat(),
             "planned_to": end.replace(second=0, microsecond=0).isoformat(),
         }, now)
@@ -104,8 +104,8 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
     return True
 
 
-async def async_setup_entry(hass: HomeAssistant, entry: MultiparcelEntry) -> bool:
-    """Set up Multiparcel from a config entry."""
+async def async_setup_entry(hass: HomeAssistant, entry: MultiParcelEntry) -> bool:
+    """Set up MultiParcel from a config entry."""
     await async_add_card(hass)
     manager = ParcelManager(hass, entry)
     await manager.async_start()
@@ -130,7 +130,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: MultiparcelEntry) -> boo
     return True
 
 
-async def _async_setup_microsoft(hass: HomeAssistant, entry: MultiparcelEntry, manager: ParcelManager) -> None:
+async def _async_setup_microsoft(hass: HomeAssistant, entry: MultiParcelEntry, manager: ParcelManager) -> None:
     """Watch the Microsoft mailbox. A problem with it does not stop the rest."""
     hass.data[DATA_TENANT] = entry.data.get(CONF_TENANT, PERSONAL_TENANT)
     try:
@@ -147,7 +147,7 @@ async def _async_setup_microsoft(hass: HomeAssistant, entry: MultiparcelEntry, m
     entry.async_create_background_task(hass, mailbox.async_refresh(), f"{DOMAIN} first read")
 
 
-async def async_unload_entry(hass: HomeAssistant, entry: MultiparcelEntry) -> bool:
+async def async_unload_entry(hass: HomeAssistant, entry: MultiParcelEntry) -> bool:
     """Unload a config entry."""
     unloaded = await hass.config_entries.async_unload_platforms(entry, PLATFORMS)
     if unloaded:

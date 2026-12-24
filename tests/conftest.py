@@ -49,7 +49,7 @@ def manager(entry):
 
 @pytest.fixture
 def ai():
-    """The AI task of Home Assistant, as far as Multiparcel sees it."""
+    """The AI task of Home Assistant, as far as MultiParcel sees it."""
     from .test_ai_extract import GOOD
     fake = SimpleNamespace(answer=dict(GOOD), calls=[], error=None, gate=None)
 

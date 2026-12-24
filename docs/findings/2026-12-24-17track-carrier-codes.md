@@ -17,10 +17,10 @@ DHL and DPD outside Hungary cover several 17TRACK carriers, so they are left to 
 ## Not verified
 
 - How many parcels a free 17TRACK account may hold.
-- Whether two integrations polling one account disturb each other. Multiparcel uses its own session for that reason.
+- Whether two integrations polling one account disturb each other. MultiParcel uses its own session for that reason.
 
 ## Mails
 
 - GLS Hungary's "Dinamikus csomagkövetés" mail has neither a parcel number nor a time window. GLS sends the
-  three-hour window by Viber or SMS only, so Multiparcel can show the planned day for GLS, not the hours.
+  three-hour window by Viber or SMS only, so MultiParcel can show the planned day for GLS, not the hours.
 - Sameday mails name an order number; for some shops it is also the waybill number, for others 17TRACK will not know it.

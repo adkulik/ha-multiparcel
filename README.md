@@ -1,4 +1,4 @@
-# Multiparcel
+# MultiParcel
 
 Parcels from your inbox, tracked by 17TRACK — an integration for Home Assistant.
 
@@ -8,7 +8,7 @@ Parcels from your inbox, tracked by 17TRACK — an integration for Home Assistan
 > **Work in progress.** There is no release yet.
 
 Couriers' mails know things that no tracking service does: today's delivery window, the locker, the code that opens it, and
-the last day to fetch the parcel. 17TRACK knows where the parcel is right now. Multiparcel puts the two together, without
+the last day to fetch the parcel. 17TRACK knows where the parcel is right now. MultiParcel puts the two together, without
 typing in a single tracking number.
 
 ## What you get
@@ -22,7 +22,7 @@ typing in a single tracking number.
 | `event.multiparcel_parcel` | Every change: `registered`, `status_changed`, `delivered`, `delivery_time_changed`, `delayed`, `pickup_deadline_soon` |
 | `calendar.multiparcel_deliveries` | Delivery windows and pickup deadlines |
 
-A dashboard card (**Multiparcel**) comes with it, in English and Hungarian. If you keep your dashboard resources in YAML, add
+A dashboard card (**MultiParcel**) comes with it, in English and Hungarian. If you keep your dashboard resources in YAML, add
 `/multiparcel/multiparcel-card.js` (type `module`) yourself.
 
 Actions: `multiparcel.add_parcel`, `multiparcel.mark_received`, `multiparcel.read_old_mails` (Microsoft mailboxes only) and
@@ -40,11 +40,11 @@ Actions: `multiparcel.add_parcel`, `multiparcel.mark_received`, `multiparcel.rea
 
 Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.net) account.
 
-1. Add this repository as a custom repository, install **Multiparcel**, and restart if you are asked to.
-2. **Settings → Devices & services → Add integration → Multiparcel**, and choose where the mails arrive:
+1. Add this repository as a custom repository, install **MultiParcel**, and restart if you are asked to.
+2. **Settings → Devices & services → Add integration → MultiParcel**, and choose where the mails arrive:
    - **IMAP** (Gmail, iCloud, your own provider): set up the IMAP integration of Home Assistant first. A filter that puts courier
      mails into a folder of their own works best, because IMAP only passes on the latest mail of a folder.
-   - **Outlook.com**, Hotmail, Live: type the code you see into Microsoft's page and allow Multiparcel to read your mails. That
+   - **Outlook.com**, Hotmail, Live: type the code you see into Microsoft's page and allow MultiParcel to read your mails. That
      is all; you can take the permission back at any time on the [page of your account](https://account.live.com/consent/Manage).
    - **Microsoft 365** (work account): needs an app registration of your own in
      [Microsoft Entra](https://entra.microsoft.com/), with the redirect URI `https://my.home-assistant.io/redirect/oauth` (type
@@ -62,7 +62,7 @@ Try it with the action `multiparcel.test_parcel`.
 | Text of a mail | The AI you have picked | Only with an AI selected, only for mails that no rule reads and that look like they are about a parcel |
 | Requests for your mails (read only) | Microsoft | Only with a Microsoft mailbox |
 
-Multiparcel never stores or logs the text of mails. (The AI integration you pick may log its requests if you turn on debug
+MultiParcel never stores or logs the text of mails. (The AI integration you pick may log its requests if you turn on debug
 logging for it.) Pickup codes are hidden until you turn them on, and never get into the history
 database, nor does the list of parcels. The events on the event bus (`multiparcel_parcel_…`) are kept by the recorder like any other
 event: they hold what the card shows (number, shop, pickup point, mailbox), but not the code.

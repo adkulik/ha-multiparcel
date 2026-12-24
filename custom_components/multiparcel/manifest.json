@@ -1,6 +1,6 @@
 {
   "domain": "multiparcel",
-  "name": "Multiparcel",
+  "name": "MultiParcel",
   "after_dependencies": [
     "ai_task",
     "frontend",

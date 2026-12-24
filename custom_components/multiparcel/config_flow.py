@@ -1,4 +1,4 @@
-"""Setting up Multiparcel."""
+"""Setting up MultiParcel."""
 from __future__ import annotations
 
 import asyncio
@@ -79,7 +79,7 @@ def _address_in(token: dict[str, Any]) -> str:
         return ""
 
 
-class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
+class MultiParcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     """Mail source, then the 17TRACK account, then the options."""
 
     DOMAIN = DOMAIN
@@ -103,7 +103,7 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     @staticmethod
     @callback
     def async_get_options_flow(config_entry: ConfigEntry) -> OptionsFlow:
-        return MultiparcelOptionsFlow()
+        return MultiParcelOptionsFlow()
 
     # where the mails come from
 
@@ -205,7 +205,7 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     async def async_step_options(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is not None:
             return self.async_create_entry(
-                title="Multiparcel", data=self._data, options={CONF_IMAP_ENTRIES: [], **self._options, **user_input})
+                title="MultiParcel", data=self._data, options={CONF_IMAP_ENTRIES: [], **self._options, **user_input})
         return self.async_show_form(step_id="options", data_schema=vol.Schema(_options_schema(self.hass)))
 
     # later
@@ -236,7 +236,7 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
         return self.async_show_menu(step_id="reconfigure", menu_options=["microsoft_personal", "microsoft_work"])
 
 
-class MultiparcelOptionsFlow(OptionsFlow):
+class MultiParcelOptionsFlow(OptionsFlow):
     """Everything that can change without signing in again."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:

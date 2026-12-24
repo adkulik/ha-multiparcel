@@ -1,4 +1,4 @@
-// Multiparcel card. No dependencies: everything comes from one sensor. Only the logos are loaded, from the addresses in it.
+// MultiParcel card. No dependencies: everything comes from one sensor. Only the logos are loaded, from the addresses in it.
 const SENSOR = "sensor.multiparcel_incoming_parcels";
 
 const WORDS = {
@@ -9,7 +9,7 @@ const WORDS = {
     way: "On the way",
     done: "Delivered",
     empty: "No parcels on the way",
-    missing: "Multiparcel is not set up",
+    missing: "MultiParcel is not set up",
     code: "Code",
     until: "until",
     allday: "during the day",
@@ -38,7 +38,7 @@ const WORDS = {
     way: "Úton",
     done: "Kézbesítve",
     empty: "Nincs úton csomag",
-    missing: "A Multiparcel nincs beállítva",
+    missing: "A MultiParcel nincs beállítva",
     code: "Kód",
     until: "eddig:",
     allday: "a nap folyamán",
@@ -99,7 +99,7 @@ const CSS = `
   .note { color: var(--secondary-text-color); }
 `;
 
-class MultiparcelCard extends HTMLElement {
+class MultiParcelCard extends HTMLElement {
   static getStubConfig() {
     return {};
   }
@@ -262,7 +262,7 @@ class MultiparcelCard extends HTMLElement {
   }
 }
 
-class MultiparcelCardEditor extends HTMLElement {
+class MultiParcelCardEditor extends HTMLElement {
   setConfig(config) {
     this._config = config;
     this._render();
@@ -305,12 +305,12 @@ class MultiparcelCardEditor extends HTMLElement {
 }
 
 if (!customElements.get("multiparcel-card")) {
-  customElements.define("multiparcel-card", MultiparcelCard);
-  customElements.define("multiparcel-card-editor", MultiparcelCardEditor);
+  customElements.define("multiparcel-card", MultiParcelCard);
+  customElements.define("multiparcel-card-editor", MultiParcelCardEditor);
   window.customCards = window.customCards || [];
   window.customCards.push({
     type: "multiparcel-card",
-    name: "Multiparcel",
+    name: "MultiParcel",
     description: "Parcels from your inbox / Csomagok a leveleidből",
     preview: true,
   });

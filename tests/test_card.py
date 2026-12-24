@@ -59,3 +59,14 @@ def test_both_languages_have_the_same_words():
 
 def test_card_never_uses_the_network():
     assert not re.search(r"fetch\(|XMLHttpRequest|WebSocket|import\(|https?://", JS)
+
+
+def test_every_layout_has_a_name_and_a_picture_in_the_readme():
+    layouts = re.findall(r'"(\w+)"', re.search(r"const LAYOUTS = \[(.*?)\]", JS).group(1))
+    readme = Path("README.md").read_text(encoding="utf-8")
+    assert len(layouts) == 5
+    for layout in layouts:
+        assert JS.count(f"cfg_l_{layout}:") == 2 and f"layout: {layout}`" in readme and f"card-{layout}.png" in readme
+        assert layout == "list" or f"_{layout}_layout(" in JS
+    for name in re.findall(r"docs/images/([\w-]+\.png)", readme):
+        assert (Path("docs/images") / name).is_file()

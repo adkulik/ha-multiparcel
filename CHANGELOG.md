@@ -2,6 +2,12 @@
 
 Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
 
+## 0.2.0
+
+- The card has five layouts to pick from: code first, calendar, route, parcel locker, and the simple list it has been so far.
+  Cards you already have stay a list until you choose another one in the editor.
+- Parcels you already have are folded into one line in the new layouts.
+
 ## 0.1.1
 
 - New event `pickup_code_received`: if 17TRACK is quicker than the courier's mail, the opening code used to arrive without a word.

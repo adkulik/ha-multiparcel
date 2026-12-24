@@ -22,11 +22,72 @@ typing in a single tracking number.
 | `event.multiparcel_parcel` | Every change: `registered`, `status_changed`, `delivered`, `delivery_time_changed`, `delayed`, `pickup_code_received`, `pickup_deadline_soon` |
 | `calendar.multiparcel_deliveries` | Delivery windows and pickup deadlines |
 
-A dashboard card (**MultiParcel**) comes with it, in English and Hungarian. If you keep your dashboard resources in YAML, add
-`/multiparcel/multiparcel-card.js` (type `module`) yourself.
+A [dashboard card](#the-card) with five layouts comes with it, in English and Hungarian.
 
 Actions: `multiparcel.add_parcel`, `multiparcel.mark_received`, `multiparcel.read_old_mails` (Microsoft mailboxes only) and
 `multiparcel.test_parcel`.
+
+## The card
+
+Add the card **MultiParcel** to a dashboard and pick a layout in its editor. Every card has its own, so your phone and the tablet
+on the wall can differ. The parcels in the pictures are invented.
+
+### Code first (`layout: code`)
+
+The opening code is the largest thing on the card, for when you stand in front of the locker. Tap another parcel for its number,
+the tracking page and **I have it**.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-code.png" width="640" alt="Code first: a large opening code on top, the other parcels as short rows, in light and dark">
+
+With nothing to pick up, today's courier takes that place:
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-today.png" width="640" alt="Code first with a courier on the way: the delivery window on a scale of the day">
+
+### Calendar (`layout: calendar`)
+
+Today's couriers on a scale of the day (the red mark is now), then day by day what comes and until when it can be picked up.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-calendar.png" width="640" alt="Calendar: the delivery window of today, then the parcels by day">
+
+### Route (`layout: route`)
+
+How far each parcel has come. Tap one for more.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-route.png" width="640" alt="Route: every parcel on a line from announced to yours">
+
+### Parcel locker (`layout: locker`)
+
+Every parcel has its door, and the open one is yours.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-locker.png" width="640" alt="Parcel locker: an open green door with the code, closed doors for the others">
+
+### Simple list (`layout: list`)
+
+Everything under each other, the delivered ones too.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-list.png" width="640" alt="Simple list: all parcels grouped by their state">
+
+### Options
+
+| Option | In YAML | Default |
+| --- | --- | --- |
+| Layout | `layout`: `code`, `calendar`, `route`, `locker` or `list` | `code` for a new card, `list` if there is none in the YAML |
+| Colours | `design`: `color`, or `theme` for the main colour of your theme | `color` |
+| Logos of the carriers, loaded from 17TRACK | `logos`: `true` or `false` | `true` |
+| Title | `title`: any text, or `""` for none | depends on the layout |
+| Most rows | `max`: 1 to 50 | `10` |
+| Hide when there is no parcel | `hide_empty`: `true` or `false` | `false` |
+| Only these mailboxes | `mailboxes`: a list of addresses | all |
+
+Colours of the theme:
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-theme-colours.png" width="640" alt="The code first layout in the main colour of the theme">
+
+Without logos:
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-without-logos.png" width="640" alt="The code first layout with icons in place of the logos">
+
+If you keep your dashboard resources in YAML, add `/multiparcel/multiparcel-card.js` (type `module`) yourself.
 
 ## Whose mails it reads
 

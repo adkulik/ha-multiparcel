@@ -1,0 +1,16 @@
+# Changelog
+
+Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
+
+## 0.1.0
+
+First release.
+
+- Reads courier mails from Outlook.com (sign in with a code), Microsoft 365 or any IMAP mailbox.
+- Built-in rules for Hungary: GLS, Foxpost, MPL, DPD, Packeta, Express One, Sameday and AlzaBox. An AI task of your choice can
+  read the mails of other couriers.
+- Delivery window, pickup point, opening code and pickup deadline from the mail; live status from 17TRACK.
+- Sensors, a calendar, an event entity for notifications, and a dashboard card in English and Hungarian.
+
+Not proven yet: the events for a parcel that changes while MultiParcel is watching have been tested, but not yet seen on a real
+delivery. Please open an issue if something looks wrong.

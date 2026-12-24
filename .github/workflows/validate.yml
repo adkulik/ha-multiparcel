@@ -25,3 +25,23 @@ jobs:
       - uses: hacs/action@main
         with:
           category: integration
+  release:
+    # a new version number in the manifest becomes a release, but only when everything above is fine
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [tests, hassfest, hacs]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version custom_components/multiparcel/manifest.json)
+          if gh release view "v$version" >/dev/null 2>&1; then
+            echo "v$version is out already"
+            exit 0
+          fi
+          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+          grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version"; exit 1; }
+          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md

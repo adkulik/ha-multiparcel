@@ -5,7 +5,7 @@ Parcels from your inbox, tracked by 17TRACK — an integration for Home Assistan
 [![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/adkulik)
 [![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-adkulik-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adkulik)
 
-> **Work in progress.** There is no release yet.
+> **New.** The rules for Hungary have been tried on real mails. Couriers elsewhere are read by the AI you pick.
 
 Couriers' mails know things that no tracking service does: today's delivery window, the locker, the code that opens it, and
 the last day to fetch the parcel. 17TRACK knows where the parcel is right now. MultiParcel puts the two together, without
@@ -46,6 +46,8 @@ Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.n
      mails into a folder of their own works best, because IMAP only passes on the latest mail of a folder.
    - **Outlook.com**, Hotmail, Live: type the code you see into Microsoft's page and allow MultiParcel to read your mails. That
      is all; you can take the permission back at any time on the [page of your account](https://account.live.com/consent/Manage).
+     Microsoft calls the publisher *unverified*: that badge is only given to registered businesses. The permission is `Mail.Read`,
+     so MultiParcel cannot send, change or delete anything.
    - **Microsoft 365** (work account): needs an app registration of your own in
      [Microsoft Entra](https://entra.microsoft.com/), with the redirect URI `https://my.home-assistant.io/redirect/oauth` (type
      Web), the delegated permission `Mail.Read`, and a client secret.

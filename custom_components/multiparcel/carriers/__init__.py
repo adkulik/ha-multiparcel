@@ -30,6 +30,7 @@ class Carrier:
     parse: Rule | None = None  # (subject, text, when) -> update
     senders: tuple[str, ...] = ()  # exact addresses, where the domain also sends a shop's own mails
     trackable: bool = True  # False: own-fleet shops with no 17TRACK number
+    logo: int | None = None  # 17TRACK code to take the logo of, where there is no first_carrier code
 
 
 @cache

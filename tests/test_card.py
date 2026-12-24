@@ -1,15 +1,17 @@
 """The card: served, registered, and safe."""
+import hashlib
 from pathlib import Path
 import re
 
 from homeassistant.setup import async_setup_component
 import pytest
 
-from custom_components.multiparcel.const import CARD_URL, VERSION
+from custom_components.multiparcel.const import CARD_URL
 
 from .common import make_entry
 
 JS = Path("custom_components/multiparcel/frontend/multiparcel-card.js").read_text(encoding="utf-8")
+URL = f"{CARD_URL}?v={hashlib.sha256(JS.encode()).hexdigest()[:12]}"  # a changed card is a new address: browsers keep the old one
 
 
 @pytest.fixture
@@ -25,7 +27,7 @@ def ours(resources):
 
 
 async def test_resource_is_added_once_and_removed_with_the_entry(hass, lovelace, entry):
-    assert ours(lovelace) == [f"{CARD_URL}?v={VERSION}"]
+    assert ours(lovelace) == [URL]
     await hass.config_entries.async_reload(entry.entry_id)
     await hass.async_block_till_done()
     assert len(ours(lovelace)) == 1
@@ -40,7 +42,7 @@ async def test_old_version_is_replaced(hass, lovelace):
     entry.add_to_hass(hass)
     await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert ours(lovelace) == [f"{CARD_URL}?v={VERSION}"]
+    assert ours(lovelace) == [URL]
 
 
 async def test_card_file_is_served(hass, entry, hass_client):

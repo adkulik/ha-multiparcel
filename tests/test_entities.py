@@ -108,3 +108,10 @@ async def test_calendar_has_window_and_deadline_events(hass, manager):
 def test_personal_attributes_are_not_recorded():
     assert "parcels" in IncomingParcels._unrecorded_attributes
     assert {"pickup_code", "barcode", "sender", "pickup_point"} <= ParcelEvent._unrecorded_attributes
+
+
+@pytest.mark.parametrize(("key", "code"), [("gls_hu", 100280), ("dhl", 101266), ("alzabox", None), ("other", None)])
+async def test_logo_of_the_carrier(hass, manager, key, code):
+    await put(hass, manager, carrier_key=key)
+    logo = hass.states.get(LIST).attributes["parcels"][0]["carrier_logo"]
+    assert logo == (f"https://res.17track.net/asset/carrier/logo/120x120/{code}.png" if code else None)

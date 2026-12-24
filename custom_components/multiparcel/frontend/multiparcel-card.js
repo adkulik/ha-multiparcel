@@ -1,4 +1,4 @@
-// Multiparcel card. No dependencies, no network: everything comes from one sensor.
+// Multiparcel card. No dependencies: everything comes from one sensor. Only the logos are loaded, from the addresses in it.
 const SENSOR = "sensor.multiparcel_incoming_parcels";
 
 const WORDS = {
@@ -26,6 +26,7 @@ const WORDS = {
     cfg_design: "Colours",
     cfg_color: "Coloured",
     cfg_theme: "Theme",
+    cfg_logos: "Logos of the carriers (from 17TRACK)",
     cfg_hide: "Hide when there is no parcel",
     cfg_max: "Most rows",
     cfg_boxes: "Only these mailboxes",
@@ -54,6 +55,7 @@ const WORDS = {
     cfg_design: "Színek",
     cfg_color: "Színes",
     cfg_theme: "Téma",
+    cfg_logos: "Szállítók logói (a 17TRACK-től)",
     cfg_hide: "Elrejtés, ha nincs csomag",
     cfg_max: "Legtöbb sor",
     cfg_boxes: "Csak ezek a postafiókok",
@@ -78,6 +80,8 @@ const CSS = `
   li + li { border-top: 1px solid var(--divider-color); }
   .icon { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; color: var(--tone);
     background: color-mix(in srgb, var(--tone) 16%, transparent); }
+  .icon img { width: 40px; height: 40px; border-radius: 10px; object-fit: contain; }
+  .icon.logo { border-radius: 10px; background: none; }
   .body { flex: 1; min-width: 0; }
   .who { font-weight: 500; overflow-wrap: anywhere; }
   .what { font-size: .875rem; color: var(--secondary-text-color); overflow-wrap: anywhere; }
@@ -105,7 +109,7 @@ class MultiparcelCard extends HTMLElement {
   }
 
   setConfig(config) {
-    this._config = { design: "color", hide_empty: false, max: 10, ...config };
+    this._config = { design: "color", hide_empty: false, logos: true, max: 10, ...config };
     this._shown = undefined;
     if (this._hass) this._render();
   }
@@ -153,6 +157,13 @@ class MultiparcelCard extends HTMLElement {
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
+      // a logo that does not load gives way to the usual icon; "error" does not bubble
+      this.shadowRoot.addEventListener("error", (ev) => {
+        const box = ev.target.closest?.(".logo");
+        if (!box) return;
+        box.classList.remove("logo");
+        box.innerHTML = `<ha-icon icon="${esc(box.dataset.icon)}"></ha-icon>`;
+      }, true);
     }
 
     const groups = { today: [], pickup: [], way: [], done: [] };
@@ -185,7 +196,10 @@ class MultiparcelCard extends HTMLElement {
     const link = /^https:\/\//.test(p.url || "")
       ? `<a href="${esc(p.url)}" target="_blank" rel="noopener noreferrer" title="${esc(w.track)}" aria-label="${esc(w.track)}"><ha-icon icon="mdi:map-marker-path"></ha-icon></a>`
       : "";
-    return `<li><span class="icon"><ha-icon icon="${ICONS[section]}"></ha-icon></span>
+    const icon = this._config.logos && /^https:\/\//.test(p.carrier_logo || "")
+      ? `<span class="icon logo" data-icon="${ICONS[section]}"><img src="${esc(p.carrier_logo)}" alt="" referrerpolicy="no-referrer"></span>`
+      : `<span class="icon"><ha-icon icon="${ICONS[section]}"></ha-icon></span>`;
+    return `<li>${icon}
       <div class="body"><div class="who">${who}${ai}</div><div class="what">${this._what(p, section, w)}</div></div>
       <div class="acts">${link}<button type="button" data-barcode="${esc(p.barcode)}" title="${esc(w.received)}" aria-label="${esc(`${w.received}: ${p.carrier} ${p.sender || ""}`)}"><ha-icon icon="mdi:check"></ha-icon></button></div></li>`;
   }
@@ -274,7 +288,7 @@ class MultiparcelCardEditor extends HTMLElement {
     }
     const parcels = this._hass.states[SENSOR]?.attributes?.parcels || [];
     const boxes = [...new Set([...parcels.flatMap((p) => p.mailboxes || []), ...(this._config.mailboxes || [])])];
-    const names = { title: w.cfg_title, design: w.cfg_design, hide_empty: w.cfg_hide, max: w.cfg_max, mailboxes: w.cfg_boxes };
+    const names = { title: w.cfg_title, design: w.cfg_design, hide_empty: w.cfg_hide, logos: w.cfg_logos, max: w.cfg_max, mailboxes: w.cfg_boxes };
     this._form.hass = this._hass;
     this._form.computeLabel = (field) => names[field.name];
     this._form.schema = [
@@ -282,10 +296,11 @@ class MultiparcelCardEditor extends HTMLElement {
       { name: "design", selector: { select: { mode: "dropdown", options: [
         { value: "color", label: w.cfg_color }, { value: "theme", label: w.cfg_theme }] } } },
       { name: "max", selector: { number: { min: 1, max: 50, mode: "box" } } },
+      { name: "logos", selector: { boolean: {} } },
       { name: "hide_empty", selector: { boolean: {} } },
       ...(boxes.length > 1 || this._config.mailboxes ? [{ name: "mailboxes", selector: { select: { multiple: true, options: boxes } } }] : []),
     ];
-    this._form.data = { design: "color", max: 10, hide_empty: false, ...this._config };
+    this._form.data = { design: "color", max: 10, logos: true, hide_empty: false, ...this._config };
   }
 }
 

@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 DOMAIN = "multiparcel"
-VERSION = "0.1.0"
+LOGO_URL = "https://res.17track.net/asset/carrier/logo/120x120/{code}.png"
 CARD_URL = f"/{DOMAIN}/multiparcel-card.js"
 
 STATUS_REGISTERED = "registered"

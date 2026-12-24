@@ -27,6 +27,7 @@ from .const import (
     ISSUE_BUDGET,
     ISSUE_FORWARDER,
     ISSUE_UNREADABLE,
+    LOGO_URL,
     STATUS_AT_PICKUP_POINT,
 )
 from .mailtext import address_of, is_forward, unwrap_forwarded
@@ -140,7 +141,8 @@ class ParcelManager:
     def _public(self, parcel: dict[str, Any]) -> dict[str, Any]:
         carrier = carriers_for(self.country).get(parcel["carrier_key"])
         url = carrier.track_url.replace("{id}", parcel["barcode"]) if carrier and carrier.track_url else None
-        return {**parcel, "url": url}
+        code = (carrier.seventeentrack or carrier.logo) if carrier else None
+        return {**parcel, "url": url, "carrier_logo": LOGO_URL.format(code=code) if code else None}
 
     def parcels(self) -> list[dict[str, Any]]:
         """What everyone may see of the parcels."""

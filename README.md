@@ -58,6 +58,7 @@ Try it with the action `multiparcel.test_parcel`.
 | What | Where to | When |
 | --- | --- | --- |
 | Tracking number and carrier | 17TRACK | For every parcel except test parcels and those 17TRACK cannot follow |
+| The logos of your carriers are loaded from there | 17TRACK | By the browser that shows the card, unless you turn the logos off in it |
 | Text of a mail | The AI you have picked | Only with an AI selected, only for mails that no rule reads and that look like they are about a parcel |
 | Requests for your mails (read only) | Microsoft | Only with a Microsoft mailbox |
 
@@ -108,7 +109,7 @@ A country is one file in `custom_components/multiparcel/carriers/`. Copy the sha
 ## Credits
 
 Inspired by [ha-csomagfigyelo](https://github.com/christophv32/ha-csomagfigyelo). The parcel list follows the
-[parcel contract](https://ha-parcel-integrations.github.io/contract/) of ha-parcel-integrations, plus `pickup_code` and
+[parcel contract](https://ha-parcel-integrations.github.io/contract/) of ha-parcel-integrations, plus `carrier_logo`, `pickup_code` and
 `pickup_deadline`. Not affiliated with 17TRACK or any courier.
 
 MIT licence.

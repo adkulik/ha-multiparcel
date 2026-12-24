@@ -1,6 +1,7 @@
 """Serves the card, and adds it to the dashboard resources."""
 from __future__ import annotations
 
+import hashlib
 import logging
 from pathlib import Path
 from typing import Any
@@ -8,7 +9,7 @@ from typing import Any
 from homeassistant.components.http import StaticPathConfig
 from homeassistant.core import HomeAssistant
 
-from .const import CARD_URL, VERSION
+from .const import CARD_URL
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -34,7 +35,9 @@ async def async_add_card(hass: HomeAssistant) -> None:
     if (resources := await _async_resources(hass)) is None:
         _LOGGER.debug("Dashboard resources are not kept in the UI: add %s by hand", CARD_URL)
         return
-    url = f"{CARD_URL}?v={VERSION}"
+    # browsers keep the file for a month, so a changed card needs a new address
+    digest = hashlib.sha256(await hass.async_add_executor_job(FILE.read_bytes)).hexdigest()
+    url = f"{CARD_URL}?v={digest[:12]}"
     known = [r for r in resources.async_items() if r["url"].split("?")[0] == CARD_URL]
     if not known:
         await resources.async_create_item({"res_type": "module", "url": url})

@@ -5,6 +5,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from functools import cache
+import re
 from typing import Any
 
 from ..mailtext import address_of
@@ -30,6 +31,7 @@ class Carrier:
     parse: Rule | None = None  # (subject, text, when) -> update
     senders: tuple[str, ...] = ()  # exact addresses, where the domain also sends a shop's own mails
     trackable: bool = True  # False: own-fleet shops with no 17TRACK number
+    aliases: tuple[str, ...] = ()  # what else it calls itself, in lower case
     logo: int | None = None  # 17TRACK code to take the logo of, where there is no first_carrier code
 
 
@@ -63,6 +65,19 @@ def carrier_by_name(name: str, country: str) -> Carrier | None:
         return None
     for carrier in reversed(list(carriers_for(country).values())):
         if wanted in (carrier.name.casefold(), carrier.key.casefold()):
+            return carrier
+    return None
+
+
+def carrier_claimed(name: str, sender: str, country: str) -> Carrier | None:
+    """Carrier that a sender calls itself, in its name or in its address. Whether it is true is another question."""
+    words = " ".join(re.findall(r"[^\W_]+", f"{name} {address_of(sender)}")).casefold()
+    for carrier in reversed(list(carriers_for(country).values())):
+        # a shop that brings its own parcels writes about much else from its other addresses
+        if not carrier.trackable or not carrier.domains:
+            continue
+        called = carrier.name.casefold()
+        if any(f" {c} " in f" {words} " for c in (called, called.replace(" ", ""), *carrier.aliases)):
             return carrier
     return None
 

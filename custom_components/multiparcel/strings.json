@@ -49,7 +49,7 @@
           "country": "Decides which couriers' mails are read by built-in rules.",
           "forwarders": "Forwarded mails from any other address are ignored, because anyone could write a courier's name into them.",
           "ai_task_entity": "The text of courier mails that no rule can read is sent to this AI. Leave it empty to keep every mail in Home Assistant.",
-          "ai_all_mail": "Only for IMAP mailboxes, and only mails that look like they are about a parcel. Their text is sent to the AI.",
+          "ai_all_mail": "Only mails that look like they are about a parcel. Their text is sent to the AI.",
           "show_codes": "Think about who can see your dashboards."
         }
       },
@@ -104,16 +104,21 @@
           "forwarders": "Addresses you forward courier mails from",
           "ai_task_entity": "AI for mails without a rule",
           "ai_all_mail": "Let the AI look at mails from unknown senders too",
-          "show_codes": "Show pickup codes"
+          "show_codes": "Show pickup codes",
+          "trusted_senders": "Other addresses that couriers write to you from"
         },
         "data_description": {
           "country": "Decides which couriers' mails are read by built-in rules.",
           "forwarders": "Forwarded mails from any other address are ignored, because anyone could write a courier's name into them.",
           "ai_task_entity": "The text of courier mails that no rule can read is sent to this AI. Leave it empty to keep every mail in Home Assistant.",
-          "ai_all_mail": "Only for IMAP mailboxes, and only mails that look like they are about a parcel. Their text is sent to the AI.",
-          "show_codes": "Think about who can see your dashboards."
+          "ai_all_mail": "Only mails that look like they are about a parcel. Their text is sent to the AI.",
+          "show_codes": "Think about who can see your dashboards.",
+          "trusted_senders": "One per line, with the name of the courier: GLS: noreply@example.com. Added by itself when you answer a question about an unknown sender."
         }
       }
+    },
+    "error": {
+      "invalid_sender": "Write it like this, with a courier that MultiParcel knows: GLS: noreply@example.com"
     }
   },
   "entity": {
@@ -179,12 +184,26 @@
   },
   "issues": {
     "unknown_forwarder": {
-      "title": "Courier mail forwarded from an unknown address",
-      "description": "A courier mail was forwarded from {address}. If that is you, add the address to the forwarding addresses in the options of MultiParcel. If not, ignore this."
+      "title": "Is this your address?",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Is this your address?",
+            "description": "A mail from {carrier} was forwarded from {address}. Forwarded mails are only accepted from addresses you know, because anyone could write the name of a courier into them.",
+            "menu_options": {
+              "yes": "Yes, accept what is forwarded from here",
+              "no": "No, never ask about it again"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "MultiParcel is not running. Try again later."
+        }
+      }
     },
     "ai_budget_exhausted": {
       "title": "Daily limit of AI requests reached",
-      "description": "MultiParcel sends at most {limit} mails a day to the AI. Further mails without a rule are skipped until tomorrow."
+      "description": "MultiParcel sends at most {limit} mails of this kind a day to the AI. Further mails without a rule are skipped until tomorrow."
     },
     "unreadable_parcel_mail": {
       "title": "A mail from {carrier} could not be read",
@@ -193,6 +212,24 @@
     "not_tracked": {
       "title": "17TRACK does not follow a parcel",
       "description": "17TRACK has refused the {carrier} parcel {barcode} three times. The mails of the courier are still read. The account may be full: archive some old parcels at 17TRACK."
+    },
+    "unknown_sender": {
+      "title": "Is this really {carrier}?",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Is this really {carrier}?",
+            "description": "A mail that calls itself {carrier} has come from {address}. MultiParcel does not know this address, so it has not put the parcel on your list.\n\n**Take care:** fraudsters often pose as couriers. Do not open the links in the mail. Say yes only if you are expecting this parcel, or if you see the same address on the website of the courier.",
+            "menu_options": {
+              "yes": "Yes, I trust this address",
+              "no": "No, never ask about it again"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "MultiParcel is not running. Try again later."
+        }
+      }
     }
   },
   "services": {

@@ -12,20 +12,33 @@ from homeassistant.core import CALLBACK_TYPE, HomeAssistant, callback
 from homeassistant.helpers import issue_registry as ir
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.helpers.storage import Store
+from homeassistant.helpers.update_coordinator import UpdateFailed
 from homeassistant.util import dt as dt_util
 
-from .ai_extract import async_extract, looks_like_parcel
+from .ai_extract import async_extract, looks_like_parcel, mentions_parcel
 from .book import ParcelBook, deadline_of
-from .carriers import NOT_A_PARCEL, Carrier, carrier_by_code, carrier_of, carriers_for, parse_mail
+from .carriers import (
+    NOT_A_PARCEL,
+    Carrier,
+    carrier_by_code,
+    carrier_by_name,
+    carrier_claimed,
+    carrier_of,
+    carriers_for,
+    parse_mail,
+)
 from .const import (
     CONF_AI_ALL_MAIL,
     CONF_AI_ENTITY,
     CONF_COUNTRY,
     CONF_FORWARDERS,
+    CONF_SENDERS,
     CONF_SHOW_CODES,
+    DATA_WAITING,
     DOMAIN,
     ISSUE_BUDGET,
     ISSUE_FORWARDER,
+    ISSUE_SENDER,
     ISSUE_UNREADABLE,
     LOGO_URL,
     SOURCE_MANUAL,
@@ -44,7 +57,19 @@ OLDEST_MAIL = timedelta(days=30)
 KEEP_SEEN = timedelta(days=31)
 SAVE_DELAY = 2
 AI_CALLS_PER_DAY = 40
+AI_CALLS_UNKNOWN = 20  # of these, so that shops leave some for the couriers
 WARN_BEFORE = timedelta(hours=24)
+MAX_QUESTIONS = 5  # at the same time: anyone can send mails
+MAX_WAITING = 5  # mails kept for one question
+KEEP_QUESTIONS = timedelta(days=14)
+
+
+def trusted_sender(line: str, country: str) -> tuple[str, Carrier] | None:
+    """Address and carrier of a line like "GLS: noreply@example.com"."""
+    name, colon, rest = line.partition(":")
+    carrier = carrier_by_name(name, country)
+    address = address_of(rest)
+    return (address, carrier) if colon and carrier and carrier.domains and "@" in address else None
 
 
 class ParcelManager:
@@ -62,6 +87,10 @@ class ParcelManager:
         self._seen: dict[str, str] = {}  # hash of a mail: when it was handled
         self._ai_calls: list[str] = []
         self._reading: set[str] = set()  # mails that are being handled right now
+        self.questions: dict[str, dict[str, str]] = {}  # what we have asked about unknown addresses
+        self._refused: list[str] = []
+        # their mails: never stored, but a reload must not lose them
+        self._waiting: dict[str, dict[str, dict[str, Any]]] = hass.data.setdefault(DATA_WAITING, {})
         self._closed = False
         self._store: Store[dict[str, Any]] = Store(hass, 1, DOMAIN)
         self._listeners: list[Callable[[], None]] = []
@@ -80,6 +109,10 @@ class ParcelManager:
         self.to_archive = stored.get("to_archive", [])
         self.graph_since = stored.get("graph_since")
         self._ai_calls = stored.get("ai_calls", [])
+        self._refused = stored.get("refused", [])
+        self.questions = stored.get("questions", {})
+        for issue_id in self.questions:
+            self._show_question(issue_id)
         self.async_tidy()
         self.entry.async_on_unload(async_track_time_change(self.hass, self._async_hourly, minute=0, second=5))
 
@@ -92,7 +125,8 @@ class ParcelManager:
 
     def _data(self) -> dict[str, Any]:
         return {"parcels": self.book.as_storage(), "seen": self._seen, "to_archive": self.to_archive,
-                "graph_since": self.graph_since, "ai_calls": self._ai_calls}
+                "graph_since": self.graph_since, "ai_calls": self._ai_calls,
+                "refused": self._refused, "questions": self.questions}
 
     @callback
     def async_save(self) -> None:
@@ -202,6 +236,11 @@ class ParcelManager:
         before = dict(self.book.parcels)
         for barcode in self.book.prune(now):
             self._archive_later(barcode, before[barcode])
+        for issue_id, question in list(self.questions.items()):
+            if now - datetime.fromisoformat(question["at"]) > KEEP_QUESTIONS:
+                del self.questions[issue_id]
+                self._waiting.pop(issue_id, None)
+                ir.async_delete_issue(self.hass, DOMAIN, issue_id)
         limit = (now - KEEP_SEEN).isoformat()
         self._seen = {key: when for key, when in self._seen.items() if when > limit}
         self.async_updated()
@@ -230,9 +269,20 @@ class ParcelManager:
         """Addresses the user forwards mails from."""
         return {address_of(a) for a in self.entry.options.get(CONF_FORWARDERS, [])}
 
-    def wants(self, sender: str, subject: str) -> bool:
+    def _carrier_of(self, sender: str) -> Carrier | None:
+        """Who has sent it, as far as that is certain or the user has said so."""
+        lines = (trusted_sender(line, self.country) for line in self.entry.options.get(CONF_SENDERS, []))
+        return carrier_of(sender, self.country) or dict(filter(None, lines)).get(address_of(sender))
+
+    def wants(self, sender: str, subject: str, name: str = "", preview: str = "") -> bool:
         """Whether the body of this mail is worth fetching."""
-        return carrier_of(sender, self.country) is not None or address_of(sender) in self.forwarders
+        address = address_of(sender)
+        if self._carrier_of(sender) or address in self.forwarders:
+            return True
+        if address in self._refused:
+            return False
+        return bool(is_forward(subject) or carrier_claimed(name, sender, self.country)
+                    or (self.reads_all_mail and mentions_parcel(f"{subject}\n{preview}")))
 
     @staticmethod
     def _key(sender: str, subject: str, when: datetime, mailbox: str) -> str:
@@ -245,7 +295,7 @@ class ParcelManager:
 
     async def async_process(
         self, sender: str, subject: str, text: str, when: datetime, mailbox: str, *,
-        notify: bool = True, again: bool = False, ask_ai_always: bool = False,
+        notify: bool = True, again: bool = False, ask_ai_always: bool = False, name: str = "",
     ) -> bool:
         """Handle one mail. The text is plain text. Returns whether a parcel has changed.
 
@@ -258,15 +308,24 @@ class ParcelManager:
         if key in self._reading or (key in self._seen and not again):
             return False
 
+        mail = {"sender": sender, "subject": subject, "text": text, "when": when, "mailbox": mailbox,
+                "notify": notify, "again": again, "ask_ai_always": ask_ai_always, "name": name}
         if is_forward(subject):
             original = unwrap_forwarded(subject, text)
             if address_of(sender) in self.forwarders:
                 sender, subject = original or (sender, subject)
-            elif carrier_of(sender, self.country) is None:
+                name = ""
+            elif self._carrier_of(sender) is None:
                 # anyone could have made this mail up, whether or not it says who has written it
-                if original and carrier_of(original[0], self.country):
-                    self._ask_about_forwarder(address_of(sender))
+                if original and (carrier := self._carrier_of(original[0])):
+                    self._ask(ISSUE_FORWARDER, address_of(sender), carrier, key, mail)
                 return False
+        if carrier := self._carrier_of(sender):
+            if carrier_of(sender, self.country) is None:
+                sender = f"noreply@{carrier.domains[0]}"  # from here on it is a mail like any other of this carrier
+        elif (claimed := carrier_claimed(name, sender, self.country)) and looks_like_parcel(subject, text):
+            self._ask(ISSUE_SENDER, address_of(sender), claimed, key, mail)  # couriers are what fraudsters pose as
+            return False
 
         self._reading.add(key)
         try:
@@ -295,24 +354,26 @@ class ParcelManager:
             _LOGGER.warning("A rule failed on a mail: %s", type(err).__name__)
             carrier, update = carrier_of(sender, self.country), None
         if update is None and (carrier or (ask_ai_always and self.reads_all_mail)) and looks_like_parcel(subject, text):
-            update = await self._async_ask_ai(sender, subject, text, when)
+            update = await self._async_ask_ai(sender, subject, text, when, AI_CALLS_PER_DAY if carrier else AI_CALLS_UNKNOWN)
             if update is None and carrier and not self._closed:
                 self._tell_unreadable(carrier, when)
         if update and update["carrier_key"] == "other" and carrier:
             update = {**update, "carrier_key": carrier.key, "carrier": carrier.name}
         return update
 
-    async def _async_ask_ai(self, sender: str, subject: str, text: str, when: datetime) -> dict[str, Any] | None:
+    async def _async_ask_ai(
+        self, sender: str, subject: str, text: str, when: datetime, most: int
+    ) -> dict[str, Any] | None:
         entity_id = self.entry.options.get(CONF_AI_ENTITY)
         if not entity_id:
             return None
         now = dt_util.utcnow()
         limit = (now - timedelta(days=1)).isoformat()
         self._ai_calls = [call for call in self._ai_calls if call > limit]
-        if len(self._ai_calls) >= AI_CALLS_PER_DAY:
+        if len(self._ai_calls) >= most:
             ir.async_create_issue(
                 self.hass, DOMAIN, ISSUE_BUDGET, is_fixable=False, severity=ir.IssueSeverity.WARNING,
-                translation_key=ISSUE_BUDGET, translation_placeholders={"limit": str(AI_CALLS_PER_DAY)},
+                translation_key=ISSUE_BUDGET, translation_placeholders={"limit": str(most)},
             )
             return NOT_A_PARCEL  # nobody has read it, so there is nothing to say about this mail
         ir.async_delete_issue(self.hass, DOMAIN, ISSUE_BUDGET)
@@ -347,11 +408,62 @@ class ParcelManager:
             self.hass.async_create_task(self.coordinator.async_request_refresh())
         return True
 
-    def _ask_about_forwarder(self, address: str) -> None:
+    # questions about unknown addresses
+
+    def _ask(self, kind: str, address: str, carrier: Carrier, key: str, mail: dict[str, Any]) -> None:
+        """Let the user decide whether this address may tell us about parcels."""
+        if address in self._refused:
+            return
+        issue_id = f"{kind}_{hashlib.sha256(address.encode()).hexdigest()[:12]}"
+        if issue_id not in self.questions:
+            if len(self.questions) >= MAX_QUESTIONS:
+                return
+            self.questions[issue_id] = {"kind": kind, "address": address, "carrier": carrier.name,
+                                        "at": dt_util.now().isoformat()}
+            self._show_question(issue_id)
+            self.async_save()
+        waiting = self._waiting.setdefault(issue_id, {})
+        if len(waiting) < MAX_WAITING:
+            waiting[key] = mail
+
+    def _show_question(self, issue_id: str) -> None:
+        question = self.questions[issue_id]
         ir.async_create_issue(
-            self.hass, DOMAIN, ISSUE_FORWARDER, is_fixable=False, severity=ir.IssueSeverity.WARNING,
-            translation_key=ISSUE_FORWARDER, translation_placeholders={"address": address},
+            self.hass, DOMAIN, issue_id, is_fixable=True, severity=ir.IssueSeverity.WARNING,
+            translation_key=question["kind"],
+            translation_placeholders={"address": question["address"], "carrier": question["carrier"]},
         )
+
+    @callback
+    def async_answer(self, issue_id: str, trusted: bool) -> None:
+        """The user has decided."""
+        question = self.questions.pop(issue_id, None)
+        mails = self._waiting.pop(issue_id, {})
+        if question is None:
+            return
+        address = question["address"]
+        if not trusted:
+            self._refused.append(address)
+            self.async_save()
+            return
+        self.async_save()
+        forwards = question["kind"] == ISSUE_FORWARDER
+        field = CONF_FORWARDERS if forwards else CONF_SENDERS
+        line = address if forwards else f"{question['carrier']}: {address}"
+        options = self.entry.options
+        self.hass.config_entries.async_update_entry(
+            self.entry, options={**options, field: [*options.get(field, []), line]})
+        self.hass.async_create_task(self._async_read_waiting(list(mails.values())))
+
+    async def _async_read_waiting(self, mails: list[dict[str, Any]]) -> None:
+        """What has waited for the answer. After a restart only a Microsoft mailbox can be asked for it again."""
+        for mail in mails:
+            await self.async_process(**mail)
+        if not mails and self.mailbox:
+            try:
+                await self.mailbox.async_read_old(14)
+            except UpdateFailed as err:
+                _LOGGER.debug("Could not read the mails again: %s", err)
 
     # events
 

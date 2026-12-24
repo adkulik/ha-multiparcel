@@ -76,7 +76,7 @@ class GraphMailbox(DataUpdateCoordinator[None]):
         query = quote(f"receivedDateTime ge {start.strftime('%Y-%m-%dT%H:%M:%SZ')}", safe=":")
         page: str | None = (
             f"messages?$filter={query}&$orderby=receivedDateTime"
-            "&$select=id,from,subject,receivedDateTime,parentFolderId&$top=100"
+            "&$select=id,from,subject,receivedDateTime,parentFolderId,bodyPreview&$top=100"
         )
         count = 0
         for _ in range(MAX_PAGES):
@@ -88,15 +88,17 @@ class GraphMailbox(DataUpdateCoordinator[None]):
         return count
 
     async def _async_message(self, message: dict[str, Any], notify: bool, again: bool) -> bool:
-        sender = ((message.get("from") or {}).get("emailAddress") or {}).get("address") or ""
+        author = (message.get("from") or {}).get("emailAddress") or {}
+        sender, name = author.get("address") or "", author.get("name") or ""
         subject = message.get("subject") or ""
         when = dt_util.parse_datetime(message.get("receivedDateTime") or "")
-        if (when is None or message.get("parentFolderId") in (self._skip or ()) or not self.manager.wants(sender, subject)
+        if (when is None or message.get("parentFolderId") in (self._skip or ()) or not self.manager.wants(
+                    sender, subject, name, message.get("bodyPreview") or "")
                 or (not again and self.manager.has_seen(sender, subject, when, self._address))):
             return False
         body = (await self._get(f"messages/{quote(message['id'], safe='')}?$select=body")).get("body") or {}
         await self.manager.async_process(
             sender, subject, html_to_text(body.get("content") or ""), when, self._address,
-            notify=notify, again=again,
+            notify=notify, again=again, ask_ai_always=True, name=name,
         )
         return True

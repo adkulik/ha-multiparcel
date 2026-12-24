@@ -2,6 +2,14 @@
 
 Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
 
+## 0.4.0
+
+- A mail that calls itself a courier but comes from an unknown address is no longer skipped without a word: a repair asks whether
+  you trust the address. Say yes, and the parcel is added; say no, and you are not asked again.
+- The same question replaces typing in the address you forward mails from, and works for Microsoft mailboxes too.
+- "Let the AI look at mails from unknown senders too" now works for Microsoft mailboxes. **If it is on, the text of such mails is
+  sent to your AI from now on**, if they look like they are about a parcel: at most 20 a day.
+
 ## 0.3.0
 
 - MultiParcel can be set up without a mailbox: add your parcels by hand, and 17TRACK follows them.

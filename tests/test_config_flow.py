@@ -111,6 +111,18 @@ async def test_options_flow_roundtrip(hass, entry, imap):
     assert "ai_task_entity" not in entry.options
 
 
+async def test_trusted_sender_needs_a_courier_and_an_address(hass, entry):
+    base = {"imap_entries": [], "country": "HU", "forwarders": [], "show_codes": False, "ai_all_mail": False}
+    for wrong in ("noreply@uj.hu", "Nincs ilyen: noreply@uj.hu", "GLS"):
+        result = await hass.config_entries.options.async_init(entry.entry_id)
+        result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, "trusted_senders": [wrong]})
+        assert result["errors"] == {"trusted_senders": "invalid_sender"}
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {**base, "trusted_senders": ["gls: Noreply@uj.hu"]})
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.runtime_data.wants("noreply@uj.hu", "")
+
+
 async def oauth(hass, result, hass_client_no_auth, aioclient_mock, tenant):
     """Walk through the Microsoft login page."""
     assert f"login.microsoftonline.com/{tenant}/" in result["url"] and "Mail.Read" in result["url"]

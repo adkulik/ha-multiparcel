@@ -101,7 +101,10 @@ If you keep your dashboard resources in YAML, add `/multiparcel/multiparcel-card
 - **Hungary, built-in rules:** GLS, Foxpost, MPL (Magyar Posta), DPD, Packeta, Express One, Sameday easybox, AlzaBox.
 - **Everywhere, with AI:** if you pick an AI task entity in the options, it reads the courier mails that no rule knows (DHL, UPS,
   FedEx, DPD, GLS, Amazon, Cainiao and the couriers above). Whatever the AI returns is checked: a tracking number, code or time
-  that does not stand in the mail is dropped. At most 40 mails a day are sent.
+  that does not stand in the mail is dropped. At most 40 mails a day are sent, 20 of them from senders that are no couriers.
+- **From a new address:** if a mail calls itself GLS but comes from an address that MultiParcel does not know, it asks you in
+  **Settings → Repairs** before it puts anything on the list: fraudsters like to pose as couriers. A shop that only mentions GLS
+  is no question. What you have accepted is in the options, and can be taken out there.
 - **By hand:** the button on the card, or `multiparcel.add_parcel`, for the rest.
 
 ## Setup
@@ -125,8 +128,8 @@ Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.n
 3. Sign in to 17TRACK, then pick your country and the options.
 
 **You do not want to open your whole mailbox?** Make a free one only for parcels, and let a filter in your own mailbox forward the
-couriers' mails there. MultiParcel then sees nothing else. If the forwarded mails come from your own address, add that address to
-the options.
+couriers' mails there. MultiParcel then sees nothing else. If the forwarded mails come from your own address, it asks you once
+whether that is you.
 
 Try it with the action `multiparcel.test_parcel`.
 
@@ -136,7 +139,7 @@ Try it with the action `multiparcel.test_parcel`.
 | --- | --- | --- |
 | Tracking number and carrier | 17TRACK | For every parcel except test parcels and those 17TRACK cannot follow |
 | The logos of your carriers are loaded from there | 17TRACK | By the browser that shows the card, unless you turn the logos off in it |
-| Text of a mail | The AI you have picked | Only with an AI selected, only for mails that no rule reads and that look like they are about a parcel |
+| Text of a mail | The AI you have picked | Only with an AI selected, only for mails that no rule reads and that look like they are about a parcel; from senders that are no couriers only if you turn that on |
 | Requests for your mails (read only) | Microsoft | Only with a Microsoft mailbox |
 
 MultiParcel never stores or logs the text of mails. (The AI integration you pick may log its requests if you turn on debug

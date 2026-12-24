@@ -32,8 +32,8 @@ async def test_unlisted_forwarder_ignored_and_repair_issue_created(hass, manager
     subject, text = mail("hu/foxpost_locker.txt")
     assert not await manager.async_process("idegen@pelda.hu", f"Fw: {subject}", f"Feladó: {FOX}\n{text}", now(), BOX)
     assert manager.parcels() == []
-    issue = ir.async_get(hass).async_get_issue(DOMAIN, "unknown_forwarder")
-    assert issue.translation_placeholders == {"address": "idegen@pelda.hu"}
+    (issue,) = [i for i in ir.async_get(hass).issues.values() if i.translation_key == "unknown_forwarder"]
+    assert issue.translation_placeholders == {"address": "idegen@pelda.hu", "carrier": "Foxpost"}
 
 
 async def test_mail_older_than_thirty_days_ignored(manager):

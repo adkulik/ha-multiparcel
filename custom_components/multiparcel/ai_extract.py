@@ -63,6 +63,11 @@ _STRUCTURE = {
 }
 
 
+def mentions_parcel(text: str) -> bool:
+    """Whether there is a word for a parcel in it."""
+    return _CUE.search(text) is not None
+
+
 def looks_like_parcel(subject: str, text: str) -> bool:
     """Cheap test before anything leaves the house: a word for a parcel, and something like a number for it."""
     whole = f"{subject}\n{text}"

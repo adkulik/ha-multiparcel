@@ -49,7 +49,7 @@
           "country": "Ez dönti el, mely futárok leveleit olvassák beépített szabályok.",
           "forwarders": "Más címről továbbított levelet nem fogad el, mert abba bárki beleírhatná egy futár nevét.",
           "ai_task_entity": "Azoknak a futárleveleknek a szövegét, amelyeket egy szabály sem tud elolvasni, ez az AI kapja meg. Hagyd üresen, ha azt szeretnéd, hogy minden levél a Home Assistantben maradjon.",
-          "ai_all_mail": "Csak IMAP-postafióknál, és csak a csomagról szólónak látszó levelekre. Ezek szövegét megkapja az AI.",
+          "ai_all_mail": "Csak azokat a leveleket, amelyek csomagról szólónak látszanak. A szövegüket megkapja az AI.",
           "show_codes": "Gondold meg, ki látja az irányítópultjaidat."
         }
       },
@@ -104,16 +104,21 @@
           "forwarders": "Címek, ahonnan futárleveleket továbbítasz",
           "ai_task_entity": "AI a szabály nélküli levelekhez",
           "ai_all_mail": "Az AI az ismeretlen feladók leveleit is megnézheti",
-          "show_codes": "Nyitókódok megjelenítése"
+          "show_codes": "Nyitókódok megjelenítése",
+          "trusted_senders": "Más címek, ahonnan futár ír neked"
         },
         "data_description": {
           "country": "Ez dönti el, mely futárok leveleit olvassák beépített szabályok.",
           "forwarders": "Más címről továbbított levelet nem fogad el, mert abba bárki beleírhatná egy futár nevét.",
           "ai_task_entity": "Azoknak a futárleveleknek a szövegét, amelyeket egy szabály sem tud elolvasni, ez az AI kapja meg. Hagyd üresen, ha azt szeretnéd, hogy minden levél a Home Assistantben maradjon.",
-          "ai_all_mail": "Csak IMAP-postafióknál, és csak a csomagról szólónak látszó levelekre. Ezek szövegét megkapja az AI.",
-          "show_codes": "Gondold meg, ki látja az irányítópultjaidat."
+          "ai_all_mail": "Csak azokat a leveleket, amelyek csomagról szólónak látszanak. A szövegüket megkapja az AI.",
+          "show_codes": "Gondold meg, ki látja az irányítópultjaidat.",
+          "trusted_senders": "Soronként egy, a futár nevével együtt: GLS: noreply@example.com. Magától bekerül, ha egy ismeretlen feladóról szóló kérdésre igennel válaszolsz."
         }
       }
+    },
+    "error": {
+      "invalid_sender": "Így írd, olyan futárral, amelyet a MultiParcel ismer: GLS: noreply@example.com"
     }
   },
   "entity": {
@@ -179,12 +184,26 @@
   },
   "issues": {
     "unknown_forwarder": {
-      "title": "Ismeretlen címről továbbított futárlevél",
-      "description": "Futárlevél érkezett továbbítva a következő címről: {address}. Ha ez te vagy, vedd fel a címet a MultiParcel beállításaiban. Ha nem, hagyd figyelmen kívül."
+      "title": "Ez a te címed?",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Ez a te címed?",
+            "description": "{carrier}-levelet továbbítottak innen: {address}. Továbbított levelet csak olyan címről fogad el a MultiParcel, amelyet ismersz, mert abba bárki beleírhatná egy futár nevét.",
+            "menu_options": {
+              "yes": "Igen, fogadd el, amit innen továbbítanak",
+              "no": "Nem, és többet ne kérdezz rá"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "A MultiParcel nem fut. Próbáld újra később."
+        }
+      }
     },
     "ai_budget_exhausted": {
       "title": "Elfogyott a napi AI-keret",
-      "description": "A MultiParcel naponta legfeljebb {limit} levelet küld az AI-nak. A további, szabály nélküli leveleket holnapig kihagyja."
+      "description": "A MultiParcel naponta legfeljebb {limit} ilyen levelet küld az AI-nak. A további, szabály nélküli leveleket holnapig kihagyja."
     },
     "unreadable_parcel_mail": {
       "title": "Nem sikerült elolvasni egy levelet: {carrier}",
@@ -193,6 +212,24 @@
     "not_tracked": {
       "title": "A 17TRACK nem követ egy csomagot",
       "description": "A 17TRACK háromszor elutasította a következő csomagot: {carrier}, {barcode}. A futár leveleit a MultiParcel továbbra is olvassa. Lehet, hogy megtelt a fiókod: archiválj néhány régi csomagot a 17TRACK-ben."
+    },
+    "unknown_sender": {
+      "title": "Ez tényleg a(z) {carrier}?",
+      "fix_flow": {
+        "step": {
+          "init": {
+            "title": "Ez tényleg a(z) {carrier}?",
+            "description": "Levél jött a(z) {carrier} nevében innen: {address}. Ezt a címet a MultiParcel nem ismeri, ezért a csomagot nem vette fel a listádra.\n\n**Vigyázz:** a csalók gyakran futárnak adják ki magukat. A levélben lévő linkeket ne nyisd meg. Csak akkor válaszolj igennel, ha vársz ilyen csomagot, vagy ha a futár honlapján is ezt a címet látod.",
+            "menu_options": {
+              "yes": "Igen, megbízom ebben a címben",
+              "no": "Nem, és többet ne kérdezz rá"
+            }
+          }
+        },
+        "abort": {
+          "not_loaded": "A MultiParcel nem fut. Próbáld újra később."
+        }
+      }
     }
   },
   "services": {

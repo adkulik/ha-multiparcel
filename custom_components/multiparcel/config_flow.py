@@ -33,6 +33,7 @@ from .const import (
     CONF_FORWARDERS,
     CONF_IMAP_ENTRIES,
     CONF_MAILBOX,
+    CONF_SENDERS,
     CONF_SHOW_CODES,
     CONF_TENANT,
     CONF_TRACK_EMAIL,
@@ -42,6 +43,7 @@ from .const import (
     MAIL_SCOPES,
     PERSONAL_TENANT,
 )
+from .manager import trusted_sender
 from .microsoft import SIGN_IN, SignInCode, SignInError, async_get_code, async_wait_for_token
 from .tracker import SeventeenTrack, TrackerAuthError, TrackerError
 
@@ -248,12 +250,18 @@ class MultiParcelOptionsFlow(OptionsFlow):
     """Everything that can change without signing in again."""
 
     async def async_step_init(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        errors = {}
         if user_input is not None:
-            return self.async_create_entry(data=user_input)
+            country = user_input[CONF_COUNTRY]
+            if all(trusted_sender(line, country) for line in user_input.get(CONF_SENDERS, [])):
+                return self.async_create_entry(data=user_input)
+            errors[CONF_SENDERS] = "invalid_sender"
         schema = vol.Schema({
-            vol.Optional(CONF_IMAP_ENTRIES, default=[]): _imap_selector(self.hass), **_options_schema(self.hass)})
+            vol.Optional(CONF_IMAP_ENTRIES, default=[]): _imap_selector(self.hass), **_options_schema(self.hass),
+            vol.Optional(CONF_SENDERS, default=[]): TextSelector(TextSelectorConfig(multiple=True))})
         # a mailbox that has been deleted since then would make the form refuse every answer
         known = {e.entry_id for e in self.hass.config_entries.async_entries("imap")}
-        current = dict(self.config_entry.options)
+        current = {**self.config_entry.options, **(user_input or {})}
         current[CONF_IMAP_ENTRIES] = [i for i in current.get(CONF_IMAP_ENTRIES, []) if i in known]
-        return self.async_show_form(step_id="init", data_schema=self.add_suggested_values_to_schema(schema, current))
+        return self.async_show_form(
+            step_id="init", data_schema=self.add_suggested_values_to_schema(schema, current), errors=errors)

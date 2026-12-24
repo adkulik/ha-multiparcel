@@ -9,7 +9,7 @@ from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant, ServiceCall, ServiceResponse, SupportsResponse
 from homeassistant.exceptions import ServiceValidationError
-from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers import config_validation as cv, issue_registry as ir
 from homeassistant.helpers.config_entry_oauth2_flow import OAuth2Session, async_get_config_entry_implementation
 from homeassistant.helpers.storage import Store
 from homeassistant.helpers.typing import ConfigType
@@ -21,6 +21,7 @@ from .carriers import carrier_by_name
 from .const import (
     CONF_TENANT,
     DATA_TENANT,
+    DATA_WAITING,
     DOMAIN,
     PERSONAL_TENANT,
     SOURCE_MANUAL,
@@ -159,4 +160,8 @@ async def async_unload_entry(hass: HomeAssistant, entry: MultiParcelEntry) -> bo
 async def async_remove_entry(hass: HomeAssistant, entry: ConfigEntry) -> None:
     """The user has deleted the integration: the card and the stored parcels go with it."""
     await async_remove_card(hass)
+    hass.data.pop(DATA_WAITING, None)
     await Store(hass, 1, DOMAIN).async_remove()
+    for domain, issue_id in list(ir.async_get(hass).issues):
+        if domain == DOMAIN:
+            ir.async_delete_issue(hass, DOMAIN, issue_id)

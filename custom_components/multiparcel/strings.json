@@ -54,7 +54,7 @@
       },
       "reauth_microsoft": {
         "title": "Sign in to Microsoft again",
-        "description": "Microsoft no longer accepts the sign-in. If your client secret has expired, create a new one first."
+        "description": "Microsoft no longer accepts the sign-in. If you use an app registration of your own, check first that its client secret has not expired."
       },
       "reauth_tracking": {
         "title": "Sign in to 17TRACK again",
@@ -84,7 +84,13 @@
       "no_imap": "Add your mailbox with the IMAP integration first, then come back.",
       "single_instance_allowed": "Multiparcel is already set up.",
       "reauth_successful": "Signed in again.",
-      "reconfigure_successful": "The mailbox has been added."
+      "reconfigure_successful": "The mailbox has been added.",
+      "microsoft_declined": "You have not allowed Multiparcel to read your mails, so nothing has changed.",
+      "microsoft_expired": "The code has expired. Start again to get a new one.",
+      "microsoft_failed": "Microsoft did not let the sign-in through. Try again later."
+    },
+    "progress": {
+      "microsoft_code": "Open [{url}]({url}), type in this code, and sign in with the account that your courier mails arrive to:\n\n# {code}\n\nMultiparcel can only read your mails. This window goes on by itself."
     }
   },
   "options": {

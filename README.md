@@ -44,10 +44,11 @@ Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.n
 2. **Settings → Devices & services → Add integration → Multiparcel**, and choose where the mails arrive:
    - **IMAP** (Gmail, iCloud, your own provider): set up the IMAP integration of Home Assistant first. A filter that puts courier
      mails into a folder of their own works best, because IMAP only passes on the latest mail of a folder.
-   - **Outlook.com** or **Microsoft 365**: needs an app registration of your own in
+   - **Outlook.com**, Hotmail, Live: type the code you see into Microsoft's page and allow Multiparcel to read your mails. That
+     is all; you can take the permission back at any time on the [page of your account](https://account.live.com/consent/Manage).
+   - **Microsoft 365** (work account): needs an app registration of your own in
      [Microsoft Entra](https://entra.microsoft.com/), with the redirect URI `https://my.home-assistant.io/redirect/oauth` (type
-     Web), the delegated permission `Mail.Read`, and a client secret. For a personal account the registration must allow
-     personal Microsoft accounts.
+     Web), the delegated permission `Mail.Read`, and a client secret.
 3. Sign in to 17TRACK, then pick your country and the options.
 
 Try it with the action `multiparcel.test_parcel`.

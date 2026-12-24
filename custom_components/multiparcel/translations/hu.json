@@ -54,7 +54,7 @@
       },
       "reauth_microsoft": {
         "title": "Jelentkezz be újra a Microsoftnál",
-        "description": "A Microsoft már nem fogadja el a bejelentkezést. Ha lejárt a titkos ügyfélkód, előbb hozz létre újat."
+        "description": "A Microsoft már nem fogadja el a bejelentkezést. Ha saját alkalmazásregisztrációt használsz, előbb nézd meg, nem járt-e le a titkos ügyfélkódja."
       },
       "reauth_tracking": {
         "title": "Jelentkezz be újra a 17TRACK-be",
@@ -84,7 +84,13 @@
       "no_imap": "Előbb add hozzá a postafiókodat az IMAP integrációval, aztán gyere vissza.",
       "single_instance_allowed": "A Multiparcel már be van állítva.",
       "reauth_successful": "Sikerült újra bejelentkezni.",
-      "reconfigure_successful": "A postafiók hozzáadva."
+      "reconfigure_successful": "A postafiók hozzáadva.",
+      "microsoft_declined": "Nem engedélyezted, hogy a Multiparcel olvassa a leveleidet, ezért semmi sem változott.",
+      "microsoft_expired": "A kód lejárt. Kezdd újra, és kapsz egy újat.",
+      "microsoft_failed": "A Microsoft nem engedte át a bejelentkezést. Próbáld újra később."
+    },
+    "progress": {
+      "microsoft_code": "Nyisd meg ezt az oldalt: [{url}]({url}), írd be a kódot, és jelentkezz be azzal a fiókkal, amelyikbe a futárok levelei jönnek:\n\n# {code}\n\nA Multiparcel csak olvasni tudja a leveleidet. Ez az ablak magától továbblép."
     }
   },
   "options": {

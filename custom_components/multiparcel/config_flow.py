@@ -1,6 +1,7 @@
 """Setting up Multiparcel."""
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Mapping
 import base64
 import json
@@ -41,6 +42,7 @@ from .const import (
     MAIL_SCOPES,
     PERSONAL_TENANT,
 )
+from .microsoft import SIGN_IN, SignInCode, SignInError, async_get_code, async_wait_for_token
 from .tracker import SeventeenTrack, TrackerAuthError, TrackerError
 
 _LOGGER = logging.getLogger(__name__)
@@ -87,6 +89,8 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
         super().__init__()
         self._data: dict[str, Any] = {}
         self._options: dict[str, Any] = {}
+        self._code: SignInCode | None = None
+        self._waiting: asyncio.Task[dict[str, Any]] | None = None
 
     @property
     def logger(self) -> logging.Logger:
@@ -116,7 +120,30 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             {vol.Required(CONF_IMAP_ENTRIES): _imap_selector(self.hass)}))
 
     async def async_step_microsoft_personal(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return await self._async_microsoft(PERSONAL_TENANT)
+        try:
+            self._code = await async_get_code(self.hass)
+        except SignInError as err:
+            return self.async_abort(reason=str(err))
+        self._waiting = self.hass.async_create_task(async_wait_for_token(self.hass, self._code))
+        return await self.async_step_microsoft_code()
+
+    async def async_step_microsoft_code(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        """Show the code until it has been typed in on Microsoft's page."""
+        assert self._code and self._waiting
+        if self._waiting.done():
+            return self.async_show_progress_done(next_step_id="microsoft_signed_in")
+        return self.async_show_progress(
+            step_id="microsoft_code", progress_action="microsoft_code", progress_task=self._waiting,
+            description_placeholders={"url": self._code.url, "code": self._code.user_code})
+
+    async def async_step_microsoft_signed_in(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        assert self._waiting
+        try:
+            token = await self._waiting
+        except SignInError as err:
+            return self.async_abort(reason=str(err))
+        self._data[CONF_TENANT] = PERSONAL_TENANT
+        return await self.async_oauth_create_entry({"auth_implementation": SIGN_IN, "token": token})
 
     async def async_step_microsoft_work(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         errors = {}
@@ -193,7 +220,10 @@ class MultiparcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     async def async_step_reauth_microsoft(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if user_input is None:
             return self.async_show_form(step_id="reauth_microsoft")
-        return await self._async_microsoft(self._get_reauth_entry().data.get(CONF_TENANT, PERSONAL_TENANT))
+        data = self._get_reauth_entry().data
+        if data.get("auth_implementation") == SIGN_IN:
+            return await self.async_step_microsoft_personal()
+        return await self._async_microsoft(data.get(CONF_TENANT, PERSONAL_TENANT))
 
     async def async_step_reauth_tracking(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         entry = self._get_reauth_entry()

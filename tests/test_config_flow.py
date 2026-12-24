@@ -114,19 +114,6 @@ async def credentials(hass):
 
 
 @pytest.mark.usefixtures("current_request_with_host")
-async def test_microsoft_personal_flow(hass, login, hass_client_no_auth, aioclient_mock):
-    await credentials(hass)
-    result = await start(hass, "microsoft_personal")
-    result = await oauth(hass, result, hass_client_no_auth, aioclient_mock, "consumers")
-    assert result["step_id"] == "tracking"
-    result = await go(hass, result, ACCOUNT)
-    with patch("custom_components.multiparcel.GraphMailbox.async_refresh"):
-        result = await go(hass, result, {"country": "HU", "show_codes": False})
-        await hass.async_block_till_done()
-    assert result["data"]["tenant"] == "consumers" and result["data"]["token"]["access_token"] == "a"
-
-
-@pytest.mark.usefixtures("current_request_with_host")
 async def test_microsoft_work_flow_uses_the_tenant(hass, login, hass_client_no_auth, aioclient_mock):
     await credentials(hass)
     result = await go(hass, await start(hass, "microsoft_work"), {"tenant": " pelda.hu "})
@@ -135,7 +122,8 @@ async def test_microsoft_work_flow_uses_the_tenant(hass, login, hass_client_no_a
 
 
 async def test_microsoft_without_credentials_says_so(hass, login):
-    assert (await start(hass, "microsoft_personal"))["reason"] == "missing_credentials"
+    result = await go(hass, await start(hass, "microsoft_work"), {"tenant": "pelda.hu"})
+    assert result["reason"] == "missing_credentials"
 
 
 @pytest.mark.usefixtures("current_request_with_host")
@@ -143,12 +131,13 @@ async def test_reconfigure_adds_microsoft_to_an_imap_entry(hass, entry, login, h
     await credentials(hass)
     result = await entry.start_reconfigure_flow(hass)
     assert result["type"] == "menu"
-    result = await go(hass, result, {"next_step_id": "microsoft_personal"})
+    result = await go(hass, result, {"next_step_id": "microsoft_work"})
+    result = await go(hass, result, {"tenant": "pelda.hu"})
     with patch("custom_components.multiparcel.GraphMailbox.async_refresh"):
-        result = await oauth(hass, result, hass_client_no_auth, aioclient_mock, "consumers")
+        result = await oauth(hass, result, hass_client_no_auth, aioclient_mock, "pelda.hu")
         await hass.async_block_till_done()
     assert result["reason"] == "reconfigure_successful"
-    assert entry.data["tenant"] == "consumers" and entry.data["track_password"] == "titok"
+    assert entry.data["tenant"] == "pelda.hu" and entry.data["track_password"] == "titok"
 
 
 def test_translations_have_the_same_keys():

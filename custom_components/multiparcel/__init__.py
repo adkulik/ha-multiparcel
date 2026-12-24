@@ -29,6 +29,7 @@ from .const import (
 )
 from .coordinator import TrackingCoordinator
 from .manager import ParcelManager
+from .microsoft import SIGN_IN, renewal
 from .sources.graph import GraphMailbox
 from .sources.imap import async_setup_imap
 
@@ -133,7 +134,10 @@ async def _async_setup_microsoft(hass: HomeAssistant, entry: MultiparcelEntry, m
     """Watch the Microsoft mailbox. A problem with it does not stop the rest."""
     hass.data[DATA_TENANT] = entry.data.get(CONF_TENANT, PERSONAL_TENANT)
     try:
-        implementation = await async_get_config_entry_implementation(hass, entry)
+        if entry.data.get("auth_implementation") == SIGN_IN:
+            implementation = renewal(hass)
+        else:
+            implementation = await async_get_config_entry_implementation(hass, entry)
     except ValueError:
         _LOGGER.warning("The application credentials for Microsoft are missing")
         entry.async_start_reauth(hass, data={"reauth": "microsoft"})

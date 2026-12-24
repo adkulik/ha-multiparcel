@@ -17,7 +17,7 @@ from homeassistant.helpers.config_entry_oauth2_flow import LocalOAuth2Implementa
 
 from .const import DOMAIN, MAIL_SCOPES, PERSONAL_TENANT
 
-CLIENT_ID = ""
+CLIENT_ID = "c9115617-a77c-48d8-a440-816784b5a13e"
 SIGN_IN = "microsoft_code"  # stands in the entry where the name of the user's own registration would
 BASE = f"https://login.microsoftonline.com/{PERSONAL_TENANT}/oauth2/v2.0"
 TIMEOUT = ClientTimeout(total=30)

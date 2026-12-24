@@ -6,11 +6,12 @@
     "step": {
       "user": {
         "title": "Where do your courier mails arrive?",
-        "description": "More mailboxes can be added later.",
+        "description": "You can add a mailbox later too.",
         "menu_options": {
           "imap": "IMAP mailbox (Gmail, iCloud, your own provider)",
           "microsoft_personal": "Outlook.com, Hotmail, Live (personal account)",
-          "microsoft_work": "Microsoft 365 (work account)"
+          "microsoft_work": "Microsoft 365 (work account)",
+          "by_hand": "No mailbox: I add the parcels by hand"
         }
       },
       "imap": {

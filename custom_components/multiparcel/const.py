@@ -44,3 +44,5 @@ MAIL_SCOPES = "openid profile offline_access https://graph.microsoft.com/Mail.Re
 DATA_TENANT = f"{DOMAIN}_tenant"
 
 SOURCE_TEST = "test"
+SOURCE_MANUAL = "manual"
+TRACK_URL = "https://t.17track.net/en#nums={id}"

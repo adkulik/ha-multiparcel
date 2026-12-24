@@ -48,6 +48,18 @@ const WORDS = {
     cfg_hide: "Hide when there is no parcel",
     cfg_max: "Most rows",
     cfg_boxes: "Only these mailboxes",
+    cfg_add: "Button to add a parcel",
+    add: "Add a parcel",
+    add_number: "Tracking number",
+    add_name: "Name",
+    add_name_help: "What is in it, or who has sent it",
+    add_carrier: "Carrier (optional)",
+    add_carrier_help: "17TRACK finds it if you leave this empty",
+    add_save: "Add",
+    add_cancel: "Cancel",
+    add_bad_number: "This does not look like a tracking number.",
+    add_bad_carrier: "Unknown carrier. Leave it empty and 17TRACK will find it.",
+    add_failed: "The parcel could not be added. Try again.",
   },
   hu: {
     title: "Csomagok",
@@ -95,6 +107,18 @@ const WORDS = {
     cfg_hide: "Elrejtés, ha nincs csomag",
     cfg_max: "Legtöbb sor",
     cfg_boxes: "Csak ezek a postafiókok",
+    cfg_add: "Gomb csomag hozzáadásához",
+    add: "Csomag hozzáadása",
+    add_number: "Csomagszám",
+    add_name: "Név",
+    add_name_help: "Mi van benne, vagy ki küldte",
+    add_carrier: "Futár (nem kötelező)",
+    add_carrier_help: "Ha üresen hagyod, a 17TRACK megkeresi",
+    add_save: "Hozzáadás",
+    add_cancel: "Mégse",
+    add_bad_number: "Ez nem tűnik csomagszámnak.",
+    add_bad_carrier: "Ismeretlen futár. Hagyd üresen, és a 17TRACK megkeresi.",
+    add_failed: "Nem sikerült hozzáadni a csomagot. Próbáld újra.",
   },
 };
 
@@ -174,6 +198,7 @@ const CSS2 = `
   .hero:not(.soon) .btn { background: var(--on-ready); color: var(--ready); }
   .hero + details, .hero + .fold { border-top: 0; }
   details { border-top: 1px solid var(--divider-color); }
+  .new > details:first-child { border-top: 0; }
   summary { list-style: none; cursor: pointer; padding: 12px 16px; }
   summary::-webkit-details-marker { display: none; }
   summary.row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
@@ -244,6 +269,34 @@ const CSS2 = `
   @media (prefers-reduced-motion: no-preference) { .fold > summary > ha-icon { transition: transform .15s; } }
 `;
 
+// adding a parcel by hand, in every layout
+const CSS3 = `
+  .add { display: flex; align-items: center; gap: 8px; box-sizing: border-box; min-height: 44px; padding: 0 16px; border: 0; border-top: 1px solid var(--divider-color);
+    font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer; color: var(--secondary-text-color); background: none; --mdc-icon-size: 20px; width: 100%; }
+  .add.list { width: calc(100% + 32px); margin: 12px -16px -16px; }
+  .add:hover { background: color-mix(in srgb, var(--primary-text-color) 5%, transparent); }
+  .add:focus-visible { outline: 2px solid var(--primary-color); outline-offset: -2px; }
+`;
+const CSS_DIALOG = `
+  dialog { box-sizing: border-box; width: min(400px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: var(--ha-dialog-border-radius, 24px); font-size: 1rem; line-height: 1.4;
+    color: var(--primary-text-color); background: var(--ha-dialog-surface-background, var(--card-background-color, #fff)); box-shadow: 0 8px 32px rgba(0, 0, 0, .3); }
+  dialog::backdrop { background: rgba(0, 0, 0, .5); }
+  dialog h2 { margin: 0 0 16px; font-size: 1.375rem; font-weight: 500; line-height: 1.3; }
+  dialog label { display: block; margin-bottom: 16px; font-size: .875rem; font-weight: 500; }
+  dialog input { display: block; box-sizing: border-box; width: 100%; height: 44px; margin-top: 4px; padding: 0 12px; border: 1px solid var(--secondary-text-color); border-radius: 8px;
+    font: inherit; font-size: 1rem; font-weight: 400; color: inherit; background: transparent; }
+  dialog input:focus { outline: 2px solid var(--primary-color); outline-offset: -1px; }
+  dialog small { display: block; margin-top: 4px; font-size: .75rem; font-weight: 400; color: var(--secondary-text-color); }
+  dialog .error { margin: 0 0 16px; font-size: .875rem; color: var(--error-color); }
+  dialog .error:empty { display: none; }
+  dialog .foot { display: flex; justify-content: flex-end; gap: 8px; }
+  dialog button { min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; font: inherit; font-size: .875rem; font-weight: 500; cursor: pointer;
+    color: var(--primary-text-color); background: none; }
+  dialog button[type=submit] { color: var(--text-primary-color, #fff); background: var(--primary-color); }
+  dialog button:focus-visible { outline: 2px solid var(--primary-color); outline-offset: 2px; }
+  dialog button:disabled { opacity: .5; }
+`;
+
 class MultiParcelCard extends HTMLElement {
   static getStubConfig() {
     return { layout: "code" };
@@ -256,7 +309,7 @@ class MultiParcelCard extends HTMLElement {
   setConfig(config) {
     // a card from before the layouts stays the list it has always been
     if (config.layout && !LAYOUTS.includes(config.layout)) throw new Error(`Unknown layout: ${config.layout}`);
-    this._config = { layout: "list", design: "color", hide_empty: false, logos: true, max: 10, ...config };
+    this._config = { layout: "list", design: "color", hide_empty: false, logos: true, add: true, max: 10, ...config };
     this._shown = undefined;
     if (this._hass) this._render();
   }
@@ -277,7 +330,8 @@ class MultiParcelCard extends HTMLElement {
   _parcels() {
     const all = this._hass?.states?.[SENSOR]?.attributes?.parcels || [];
     const boxes = this._config?.mailboxes || [];
-    return boxes.length ? all.filter((p) => (p.mailboxes || []).some((m) => boxes.includes(m))) : all;
+    // one that was added by hand belongs to no mailbox, and must not get lost
+    return boxes.length ? all.filter((p) => p.source === "manual" || (p.mailboxes || []).some((m) => boxes.includes(m))) : all;
   }
 
   _section(p) {
@@ -303,6 +357,8 @@ class MultiParcelCard extends HTMLElement {
     this.style.display = hidden ? "none" : "";
     if (!this.shadowRoot) {
       this.attachShadow({ mode: "open" });
+      // the card is drawn again and again, the dialog beside it must not lose what is typed into it
+      this._root = this.shadowRoot.appendChild(document.createElement("div"));
       this.shadowRoot.addEventListener("click", (ev) => this._click(ev));
       // what is unfolded stays so when the card is drawn again; "toggle" does not bubble either
       this._unfolded = new Set();
@@ -342,9 +398,10 @@ class MultiParcelCard extends HTMLElement {
     const shown = Math.min(all.length, Math.max(1, Number(this._config.max) || 10));
     if (all.length > shown) html += `<div class="note">+${all.length - shown} ${w.more}</div>`;
     if (!html) html = `<div class="note">${state ? w.empty : w.missing}</div>`;
+    html += this._add(state, w, "add list");
     const title = this._config.title ?? w.title;
-    this.shadowRoot.innerHTML =
-      `<style>${CSS}</style><ha-card>${title ? `<h2>${esc(title)}</h2>` : ""}${html}</ha-card>`;
+    this._root.innerHTML =
+      `<style>${CSS}${CSS3}</style><ha-card>${title ? `<h2>${esc(title)}</h2>` : ""}${html}</ha-card>`;
   }
 
   _row(p, section, w) {
@@ -378,9 +435,10 @@ class MultiParcelCard extends HTMLElement {
     let html = list.length ? this[`_${layout}_layout`](list, w) : `<div class="note">${state ? w.empty : w.missing}</div>`;
     if (rest > 0) html += `<div class="note">+${rest} ${w.more}</div>`;
     if (groups.done.length) html += this._fold(groups.done, w);
+    html += this._add(state, w, "add");
     const look = this._config.design === "theme" ? "new theme" : "new";
-    this.shadowRoot.innerHTML =
-      `<style>${CSS}${CSS2}</style><ha-card class="${look}">${title ? `<h2>${esc(title)}</h2>` : ""}${html}</ha-card>`;
+    this._root.innerHTML =
+      `<style>${CSS}${CSS2}${CSS3}</style><ha-card class="${look}">${title ? `<h2>${esc(title)}</h2>` : ""}${html}</ha-card>`;
   }
 
   // linked where there is nothing to unfold
@@ -649,7 +707,55 @@ class MultiParcelCard extends HTMLElement {
     return f.format(Math.round(minutes / 1440), "day");
   }
 
+  _add(state, w, look) {
+    return this._config.add && state ? `<button type="button" class="${look}"><ha-icon icon="mdi:plus"></ha-icon>${w.add}</button>` : "";
+  }
+
+  _ask() {
+    const w = wordsOf(this._hass);
+    const box = document.createElement("dialog");
+    box.setAttribute("aria-labelledby", "add-title");
+    box.innerHTML = `<style>${CSS_DIALOG}</style><form novalidate><h2 id="add-title">${w.add}</h2>
+      <label>${w.add_number}<input name="number" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="60"></label>
+      <label>${w.add_name}<input name="name" autocomplete="off" maxlength="80"><small>${w.add_name_help}</small></label>
+      <label>${w.add_carrier}<input name="carrier" autocomplete="off" maxlength="40"><small>${w.add_carrier_help}</small></label>
+      <div class="error" role="alert"></div>
+      <div class="foot"><button type="button">${w.add_cancel}</button><button type="submit">${w.add_save}</button></div></form>`;
+    const form = box.querySelector("form");
+    const error = box.querySelector(".error");
+    const save = box.querySelector("[type=submit]");
+    box.querySelector(".foot button").addEventListener("click", () => box.close());
+    box.addEventListener("close", () => box.remove());
+    for (const kind of ["keydown", "keyup", "keypress"]) box.addEventListener(kind, (ev) => ev.stopPropagation()); // Home Assistant has shortcuts on letters
+    form.addEventListener("submit", async (ev) => {
+      ev.preventDefault();
+      if (save.disabled) return;
+      const value = (name) => form.elements[name].value.trim();
+      const data = { tracking_number: value("number") };
+      if (value("name")) data.name = value("name");
+      if (value("carrier")) data.carrier = value("carrier");
+      error.textContent = "";
+      save.disabled = true;
+      try {
+        await this._hass.callService("multiparcel", "add_parcel", data, undefined, false);
+        box.close();
+      } catch (err) {
+        const wrong = { invalid_number: "number", unknown_carrier: "carrier" }[err?.translation_key];
+        error.textContent = wrong === "number" ? w.add_bad_number : wrong ? w.add_bad_carrier : w.add_failed;
+        if (wrong) form.elements[wrong].focus();
+      }
+      save.disabled = false;
+    });
+    this.shadowRoot.append(box);
+    box.showModal();
+    form.elements.number.focus();
+  }
+
   _click(ev) {
+    if (ev.target.closest(".add")) {
+      this._ask();
+      return;
+    }
     const button = ev.target.closest("button[data-barcode]");
     if (!button) return;
     button.disabled = true;
@@ -684,7 +790,7 @@ class MultiParcelCardEditor extends HTMLElement {
     }
     const parcels = this._hass.states[SENSOR]?.attributes?.parcels || [];
     const boxes = [...new Set([...parcels.flatMap((p) => p.mailboxes || []), ...(this._config.mailboxes || [])])];
-    const names = { layout: w.cfg_layout, title: w.cfg_title, design: w.cfg_design, hide_empty: w.cfg_hide, logos: w.cfg_logos, max: w.cfg_max, mailboxes: w.cfg_boxes };
+    const names = { layout: w.cfg_layout, title: w.cfg_title, design: w.cfg_design, hide_empty: w.cfg_hide, logos: w.cfg_logos, add: w.cfg_add, max: w.cfg_max, mailboxes: w.cfg_boxes };
     this._form.hass = this._hass;
     this._form.computeLabel = (field) => names[field.name];
     this._form.schema = [
@@ -694,10 +800,11 @@ class MultiParcelCardEditor extends HTMLElement {
         { value: "color", label: w.cfg_color }, { value: "theme", label: w.cfg_theme }] } } },
       { name: "max", selector: { number: { min: 1, max: 50, mode: "box" } } },
       { name: "logos", selector: { boolean: {} } },
+      { name: "add", selector: { boolean: {} } },
       { name: "hide_empty", selector: { boolean: {} } },
       ...(boxes.length > 1 || this._config.mailboxes ? [{ name: "mailboxes", selector: { select: { multiple: true, options: boxes } } }] : []),
     ];
-    this._form.data = { layout: "list", design: "color", max: 10, logos: true, hide_empty: false, ...this._config };
+    this._form.data = { layout: "list", design: "color", max: 10, logos: true, add: true, hide_empty: false, ...this._config };
   }
 }
 

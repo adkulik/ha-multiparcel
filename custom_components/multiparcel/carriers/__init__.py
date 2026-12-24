@@ -67,6 +67,11 @@ def carrier_by_name(name: str, country: str) -> Carrier | None:
     return None
 
 
+def carrier_by_code(code: int, country: str) -> Carrier | None:
+    """Carrier that 17TRACK knows by this code."""
+    return next((c for c in reversed(list(carriers_for(country).values())) if code in (c.seventeentrack, c.logo)), None)
+
+
 def parse_mail(
     sender: str, subject: str, text: str, when: datetime, country: str
 ) -> tuple[Carrier, dict[str, Any] | None] | None:

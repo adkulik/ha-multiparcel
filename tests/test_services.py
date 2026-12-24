@@ -2,6 +2,8 @@
 from homeassistant.exceptions import ServiceValidationError
 import pytest
 
+from custom_components.multiparcel.tracker import TrackState
+
 from .common import DOMAIN, FOX, mail, now
 
 
@@ -62,3 +64,32 @@ async def test_actions_without_an_entry_raise(hass, entry):
     await hass.config_entries.async_unload(entry.entry_id)
     with pytest.raises(ServiceValidationError):
         await call(hass, "test_parcel")
+
+
+def seen(barcode, code):
+    return {barcode: TrackState(barcode, "in_transit", "In Transit", "", "", "", code)}
+
+
+async def test_carrier_found_by_17track_is_shown(hass, manager, tracker):
+    await call(hass, "add_parcel", tracking_number="1000000001", name="Könyv")
+    assert manager.parcels()[0]["url"] == "https://t.17track.net/en#nums=1000000001"
+    tracker.async_states.return_value = seen("1000000001", 100132)
+    await manager.coordinator.async_refresh()
+    (parcel,) = manager.parcels()
+    assert parcel["carrier"] == "Packeta" and parcel["carrier_logo"].endswith("/100132.png")
+    assert parcel["sender"] == "Könyv" and "carrier_code" not in parcel
+
+
+async def test_carrier_without_a_rule_has_at_least_its_logo(hass, manager, tracker):
+    await call(hass, "add_parcel", tracking_number="RR123456789CN")
+    tracker.async_states.return_value = seen("RR123456789CN", 3011)
+    await manager.coordinator.async_refresh()
+    (parcel,) = manager.parcels()
+    assert parcel["carrier"] == "17TRACK" and parcel["carrier_logo"].endswith("/3011.png")
+
+
+async def test_carrier_given_by_the_user_stays(hass, manager, tracker):
+    await call(hass, "add_parcel", tracking_number="1000000001", carrier="gls")
+    tracker.async_states.return_value = seen("1000000001", 100132)
+    await manager.coordinator.async_refresh()
+    assert manager.parcels()[0]["carrier"] == "GLS"

@@ -16,7 +16,7 @@ from homeassistant.util import dt as dt_util
 
 from .ai_extract import async_extract, looks_like_parcel
 from .book import ParcelBook, deadline_of
-from .carriers import NOT_A_PARCEL, Carrier, carrier_of, carriers_for, parse_mail
+from .carriers import NOT_A_PARCEL, Carrier, carrier_by_code, carrier_of, carriers_for, parse_mail
 from .const import (
     CONF_AI_ALL_MAIL,
     CONF_AI_ENTITY,
@@ -28,7 +28,9 @@ from .const import (
     ISSUE_FORWARDER,
     ISSUE_UNREADABLE,
     LOGO_URL,
+    SOURCE_MANUAL,
     STATUS_AT_PICKUP_POINT,
+    TRACK_URL,
 )
 from .mailtext import address_of, is_forward, unwrap_forwarded
 
@@ -141,7 +143,9 @@ class ParcelManager:
     def _public(self, parcel: dict[str, Any]) -> dict[str, Any]:
         carrier = carriers_for(self.country).get(parcel["carrier_key"])
         url = carrier.track_url.replace("{id}", parcel["barcode"]) if carrier and carrier.track_url else None
-        code = (carrier.seventeentrack or carrier.logo) if carrier else None
+        if not url and parcel.get("source") == SOURCE_MANUAL:
+            url = TRACK_URL.replace("{id}", parcel["barcode"])
+        code = (carrier.seventeentrack or carrier.logo) if carrier else self.book.parcels.get(parcel["barcode"], {}).get("carrier_code")
         return {**parcel, "url": url, "carrier_logo": LOGO_URL.format(code=code) if code else None}
 
     def parcels(self) -> list[dict[str, Any]]:
@@ -151,6 +155,18 @@ class ParcelManager:
 
     def _parcel(self, barcode: str) -> dict[str, Any]:
         return next((p for p in self.parcels() if p["barcode"] == barcode), {"barcode": barcode})
+
+    @callback
+    def async_learn_carrier(self, barcode: str, code: int) -> bool:
+        """17TRACK has found out who carries a parcel that was added without a carrier."""
+        parcel = self.book.parcels.get(barcode)
+        if (not code or parcel is None or parcel.get("source") != SOURCE_MANUAL or parcel["carrier_key"] != "other"
+                or parcel.get("carrier_code") == code):
+            return False
+        parcel["carrier_code"] = code
+        if carrier := carrier_by_code(code, self.country):
+            parcel["carrier_key"], parcel["carrier"] = carrier.key, carrier.name
+        return True
 
     @callback
     def async_mark_received(self, barcode: str) -> bool:

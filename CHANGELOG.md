@@ -2,6 +2,12 @@
 
 Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
 
+## 0.3.0
+
+- MultiParcel can be set up without a mailbox: add your parcels by hand, and 17TRACK follows them.
+- The card has a button to add a parcel with its number and a name. It can be turned off in the editor.
+- A parcel added without a carrier shows the name and logo of the carrier once 17TRACK has found it, and links to its page there.
+
 ## 0.2.0
 
 - The card has five layouts to pick from: code first, calendar, route, parcel locker, and the simple list it has been so far.

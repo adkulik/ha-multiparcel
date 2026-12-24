@@ -67,6 +67,12 @@ Everything under each other, the delivered ones too.
 
 <img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-list.png" width="640" alt="Simple list: all parcels grouped by their state">
 
+### Adding a parcel by hand
+
+**Add a parcel** at the bottom of the card asks for the tracking number and a name. The carrier can stay empty: 17TRACK finds it.
+
+<img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/docs/images/card-add.png" width="640" alt="The dialog for adding a parcel, with tracking number, name and carrier, in light and dark">
+
 ### Options
 
 | Option | In YAML | Default |
@@ -76,8 +82,9 @@ Everything under each other, the delivered ones too.
 | Logos of the carriers, loaded from 17TRACK | `logos`: `true` or `false` | `true` |
 | Title | `title`: any text, or `""` for none | depends on the layout |
 | Most rows | `max`: 1 to 50 | `10` |
-| Hide when there is no parcel | `hide_empty`: `true` or `false` | `false` |
-| Only these mailboxes | `mailboxes`: a list of addresses | all |
+| Button to add a parcel | `add`: `true` or `false` | `true` |
+| Hide when there is no parcel (and the button with it) | `hide_empty`: `true` or `false` | `false` |
+| Only these mailboxes, and what was added by hand | `mailboxes`: a list of addresses | all |
 
 Colours of the theme:
 
@@ -95,7 +102,7 @@ If you keep your dashboard resources in YAML, add `/multiparcel/multiparcel-card
 - **Everywhere, with AI:** if you pick an AI task entity in the options, it reads the courier mails that no rule knows (DHL, UPS,
   FedEx, DPD, GLS, Amazon, Cainiao and the couriers above). Whatever the AI returns is checked: a tracking number, code or time
   that does not stand in the mail is dropped. At most 40 mails a day are sent.
-- **By hand:** `multiparcel.add_parcel` for the rest.
+- **By hand:** the button on the card, or `multiparcel.add_parcel`, for the rest.
 
 ## Setup
 
@@ -112,7 +119,14 @@ Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.n
    - **Microsoft 365** (work account): needs an app registration of your own in
      [Microsoft Entra](https://entra.microsoft.com/), with the redirect URI `https://my.home-assistant.io/redirect/oauth` (type
      Web), the delegated permission `Mail.Read`, and a client secret.
+   - **No mailbox**: nothing of yours is read, and you add the parcels by hand. They get their status from 17TRACK, but not the
+     opening code, the delivery window and the pickup deadline: only the couriers' mails have those. A mailbox can be added later:
+     an IMAP one in the options, a Microsoft one with **Reconfigure**.
 3. Sign in to 17TRACK, then pick your country and the options.
+
+**You do not want to open your whole mailbox?** Make a free one only for parcels, and let a filter in your own mailbox forward the
+couriers' mails there. MultiParcel then sees nothing else. If the forwarded mails come from your own address, add that address to
+the options.
 
 Try it with the action `multiparcel.test_parcel`.
 

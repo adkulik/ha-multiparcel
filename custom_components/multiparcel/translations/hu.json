@@ -6,11 +6,12 @@
     "step": {
       "user": {
         "title": "Hová érkeznek a futárok levelei?",
-        "description": "Később további postafiókokat is hozzáadhatsz.",
+        "description": "Később is hozzáadhatsz postafiókot.",
         "menu_options": {
           "imap": "IMAP-postafiók (Gmail, iCloud, saját szolgáltató)",
           "microsoft_personal": "Outlook.com, Hotmail, Live (személyes fiók)",
-          "microsoft_work": "Microsoft 365 (céges fiók)"
+          "microsoft_work": "Microsoft 365 (céges fiók)",
+          "by_hand": "Postafiók nélkül: kézzel adom meg a csomagokat"
         }
       },
       "imap": {

@@ -119,6 +119,7 @@ class TrackingCoordinator(DataUpdateCoordinator[dict[str, TrackState]]):
     def _apply(self, states: dict[str, TrackState]) -> None:
         changed = False
         for barcode, state in states.items():
+            changed |= self.manager.async_learn_carrier(barcode, state.first_carrier)
             old = dict(self.manager.book.parcels.get(barcode) or {})
             if result := self.manager.book.apply_tracking(state, dt_util.now()):
                 changed = True

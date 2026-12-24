@@ -23,6 +23,7 @@ from .const import (
     DATA_TENANT,
     DOMAIN,
     PERSONAL_TENANT,
+    SOURCE_MANUAL,
     SOURCE_TEST,
     STATUS_OUT_FOR_DELIVERY,
     STATUS_REGISTERED,
@@ -68,7 +69,7 @@ async def async_setup(hass: HomeAssistant, config: ConfigType) -> bool:
             if carrier is None:
                 raise _error("unknown_carrier")
         book.async_apply({
-            "barcode": barcode, "status": STATUS_REGISTERED, "source": "manual", "sender": call.data.get("name"),
+            "barcode": barcode, "status": STATUS_REGISTERED, "source": SOURCE_MANUAL, "sender": call.data.get("name"),
             "carrier_key": carrier.key if carrier else "other", "carrier": carrier.name if carrier else "17TRACK",
         }, dt_util.now(), only_new=True)
 

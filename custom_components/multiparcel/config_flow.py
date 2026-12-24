@@ -89,6 +89,7 @@ class MultiParcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
         super().__init__()
         self._data: dict[str, Any] = {}
         self._options: dict[str, Any] = {}
+        self._by_hand = False
         self._code: SignInCode | None = None
         self._waiting: asyncio.Task[dict[str, Any]] | None = None
 
@@ -108,7 +109,7 @@ class MultiParcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
     # where the mails come from
 
     async def async_step_user(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
-        return self.async_show_menu(step_id="user", menu_options=["imap", "microsoft_personal", "microsoft_work"])
+        return self.async_show_menu(step_id="user", menu_options=["imap", "microsoft_personal", "microsoft_work", "by_hand"])
 
     async def async_step_imap(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         if not self.hass.config_entries.async_entries("imap"):
@@ -118,6 +119,10 @@ class MultiParcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
             return await self.async_step_tracking()
         return self.async_show_form(step_id="imap", data_schema=vol.Schema(
             {vol.Required(CONF_IMAP_ENTRIES): _imap_selector(self.hass)}))
+
+    async def async_step_by_hand(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
+        self._by_hand = True
+        return await self.async_step_tracking()
 
     async def async_step_microsoft_personal(self, user_input: dict[str, Any] | None = None) -> ConfigFlowResult:
         try:
@@ -206,7 +211,10 @@ class MultiParcelConfigFlow(AbstractOAuth2FlowHandler, domain=DOMAIN):
         if user_input is not None:
             return self.async_create_entry(
                 title="MultiParcel", data=self._data, options={CONF_IMAP_ENTRIES: [], **self._options, **user_input})
-        return self.async_show_form(step_id="options", data_schema=vol.Schema(_options_schema(self.hass)))
+        schema = _options_schema(self.hass)
+        if self._by_hand:  # the rest is about mails
+            schema = {key: field for key, field in schema.items() if key == CONF_COUNTRY}
+        return self.async_show_form(step_id="options", data_schema=vol.Schema(schema))
 
     # later
 

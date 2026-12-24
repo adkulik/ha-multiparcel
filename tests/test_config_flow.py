@@ -31,7 +31,7 @@ def imap(hass):
 
 async def start(hass, choice):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
-    assert result["type"] == "menu" and set(result["menu_options"]) == {"imap", "microsoft_work", "microsoft_personal"}
+    assert result["type"] == "menu" and set(result["menu_options"]) == {"imap", "microsoft_work", "microsoft_personal", "by_hand"}
     return await hass.config_entries.flow.async_configure(result["flow_id"], {"next_step_id": choice})
 
 
@@ -54,6 +54,21 @@ async def test_imap_flow_end_to_end(hass, imap, login):
     result = await go(hass, result, {"country": "HU", "show_codes": True})
     assert result["type"] == "create_entry" and result["data"] == ACCOUNT
     assert result["options"]["imap_entries"] == [imap.entry_id] and result["options"]["show_codes"] is True
+
+
+async def test_without_a_mailbox_only_the_country_is_asked(hass, login):
+    result = await start(hass, "by_hand")
+    assert result["step_id"] == "tracking"
+    result = await go(hass, result, ACCOUNT)
+    assert result["step_id"] == "options" and [str(k) for k in result["data_schema"].schema] == ["country"]
+    result = await go(hass, result, {"country": "HU"})
+    assert result["type"] == "create_entry" and result["data"] == ACCOUNT
+    assert result["options"] == {"imap_entries": [], "country": "HU"}
+    await hass.async_block_till_done()
+    await hass.services.async_call(DOMAIN, "add_parcel", {"tracking_number": "RR123456789CN", "name": "Könyv"}, blocking=True)
+    assert hass.states.get("sensor.multiparcel_incoming_parcels").state == "1"
+    options = await hass.config_entries.options.async_init(result["result"].entry_id)  # a mailbox can come later
+    assert "imap_entries" in options["data_schema"].schema
 
 
 async def test_no_imap_entry_aborts(hass, login):

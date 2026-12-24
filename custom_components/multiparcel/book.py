@@ -25,7 +25,7 @@ KEEP_EXPIRED = timedelta(days=2)  # after the pickup deadline: fetched without a
 _MAIL_FIELDS = ("carrier_key", "carrier", "sender", "planned_from", "planned_to", "pickup_point",
                 "pickup_code", "pickup_deadline", "cod_amount", "delayed", "source")
 _TRACK_FIELDS = ("raw_status", "last_event", "last_event_at", "location")
-_INTERNAL = ("hidden", "hidden_at", "created_at", "tracked", "ours", "tries", "warned", "quiet")
+_INTERNAL = ("hidden", "hidden_at", "created_at", "tracked", "ours", "tries", "warned", "quiet", "carrier_code")
 
 
 def _rank(status: str) -> int:

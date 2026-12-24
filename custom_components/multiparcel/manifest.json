@@ -1,0 +1,15 @@
+{
+  "domain": "multiparcel",
+  "name": "Multiparcel",
+  "after_dependencies": ["ai_task", "frontend", "imap", "lovelace"],
+  "codeowners": ["@adkulik"],
+  "config_flow": true,
+  "dependencies": ["application_credentials", "http"],
+  "documentation": "https://github.com/adkulik/ha-multiparcel",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/adkulik/ha-multiparcel/issues",
+  "requirements": ["pyseventeentrack>=1.2.0"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

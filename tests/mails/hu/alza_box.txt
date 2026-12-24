@@ -1,0 +1,7 @@
+Vedd át 1000000009 sz. megrendelésed
+
+Megrendelés 1000000009
+Vedd át a megrendelésed az AlzaBoxból
+1000000009 sz. megrendelésed megérkezett a(z) Mintaváros - Példa u. 1 (PLÁZA) AlzaBoxba , melynek címe: Példa u. 1, Mintaváros . ( térkép/navigáció )
+Kód az átvételhez A fizetendő összeg Az átvétel határideje
+123 456 Kifizetve Szombat 12.26. 23:59

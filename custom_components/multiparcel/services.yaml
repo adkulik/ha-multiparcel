@@ -1,0 +1,32 @@
+add_parcel:
+  fields:
+    tracking_number:
+      required: true
+      example: "1000000001"
+      selector:
+        text:
+    carrier:
+      example: "GLS"
+      selector:
+        text:
+    name:
+      example: "Headphones"
+      selector:
+        text:
+mark_received:
+  fields:
+    barcode:
+      required: true
+      example: "1000000001"
+      selector:
+        text:
+test_parcel:
+read_old_mails:
+  fields:
+    days:
+      default: 14
+      selector:
+        number:
+          min: 1
+          max: 30
+          unit_of_measurement: d

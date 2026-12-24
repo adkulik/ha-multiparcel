@@ -1,0 +1,234 @@
+{
+  "application_credentials": {
+    "description": "Create an app registration at [Microsoft Entra]({entra_url}) with the redirect URI `{redirect_uri}` (type Web) and the delegated Microsoft Graph permission `Mail.Read`. Client ID: the application (client) ID. Client secret: the value of a new client secret."
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Where do your courier mails arrive?",
+        "description": "More mailboxes can be added later.",
+        "menu_options": {
+          "imap": "IMAP mailbox (Gmail, iCloud, your own provider)",
+          "microsoft_personal": "Outlook.com, Hotmail, Live (personal account)",
+          "microsoft_work": "Microsoft 365 (work account)"
+        }
+      },
+      "imap": {
+        "title": "IMAP mailbox",
+        "description": "Pick the mailboxes that couriers write to.",
+        "data": {
+          "imap_entries": "Mailboxes"
+        }
+      },
+      "microsoft_work": {
+        "title": "Microsoft 365",
+        "description": "Microsoft no longer allows password sign-in, so this needs an app registration of your own at Microsoft. It gets read-only access to your mails.",
+        "data": {
+          "tenant": "Tenant ID or domain"
+        }
+      },
+      "tracking": {
+        "title": "17TRACK account",
+        "description": "17TRACK gives the live status. It gets the tracking number and the carrier of every parcel, nothing else. A free account is enough.",
+        "data": {
+          "track_email": "17TRACK e-mail",
+          "track_password": "17TRACK password"
+        }
+      },
+      "options": {
+        "title": "Options",
+        "data": {
+          "country": "Country",
+          "forwarders": "Addresses you forward courier mails from",
+          "ai_task_entity": "AI for mails without a rule",
+          "ai_all_mail": "Let the AI look at mails from unknown senders too",
+          "show_codes": "Show pickup codes"
+        },
+        "data_description": {
+          "country": "Decides which couriers' mails are read by built-in rules.",
+          "forwarders": "Forwarded mails from any other address are ignored, because anyone could write a courier's name into them.",
+          "ai_task_entity": "The text of courier mails that no rule can read is sent to this AI. Leave it empty to keep every mail in Home Assistant.",
+          "ai_all_mail": "Only for IMAP mailboxes, and only mails that look like they are about a parcel. Their text is sent to the AI.",
+          "show_codes": "Think about who can see your dashboards."
+        }
+      },
+      "reauth_microsoft": {
+        "title": "Sign in to Microsoft again",
+        "description": "Microsoft no longer accepts the sign-in. If your client secret has expired, create a new one first."
+      },
+      "reauth_tracking": {
+        "title": "Sign in to 17TRACK again",
+        "description": "17TRACK has refused the account.",
+        "data": {
+          "track_email": "17TRACK e-mail",
+          "track_password": "17TRACK password"
+        }
+      },
+      "reconfigure": {
+        "title": "Add or replace a Microsoft mailbox",
+        "menu_options": {
+          "microsoft_personal": "Outlook.com, Hotmail, Live (personal account)",
+          "microsoft_work": "Microsoft 365 (work account)"
+        }
+      },
+      "pick_implementation": {
+        "title": "Pick the app registration"
+      }
+    },
+    "error": {
+      "invalid_auth": "17TRACK does not accept this e-mail address and password.",
+      "cannot_connect": "17TRACK does not answer. Try again later.",
+      "invalid_tenant": "This is not a tenant ID or domain."
+    },
+    "abort": {
+      "no_imap": "Add your mailbox with the IMAP integration first, then come back.",
+      "single_instance_allowed": "Multiparcel is already set up.",
+      "reauth_successful": "Signed in again.",
+      "reconfigure_successful": "The mailbox has been added."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Options",
+        "data": {
+          "imap_entries": "IMAP mailboxes",
+          "country": "Country",
+          "forwarders": "Addresses you forward courier mails from",
+          "ai_task_entity": "AI for mails without a rule",
+          "ai_all_mail": "Let the AI look at mails from unknown senders too",
+          "show_codes": "Show pickup codes"
+        },
+        "data_description": {
+          "country": "Decides which couriers' mails are read by built-in rules.",
+          "forwarders": "Forwarded mails from any other address are ignored, because anyone could write a courier's name into them.",
+          "ai_task_entity": "The text of courier mails that no rule can read is sent to this AI. Leave it empty to keep every mail in Home Assistant.",
+          "ai_all_mail": "Only for IMAP mailboxes, and only mails that look like they are about a parcel. Their text is sent to the AI.",
+          "show_codes": "Think about who can see your dashboards."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Incoming parcels",
+        "unit_of_measurement": "parcels"
+      },
+      "arriving_today": {
+        "name": "Arriving today",
+        "unit_of_measurement": "parcels"
+      },
+      "awaiting_pickup": {
+        "name": "Awaiting pickup",
+        "unit_of_measurement": "parcels"
+      }
+    },
+    "binary_sensor": {
+      "delivery_today": {
+        "name": "Delivery today"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Deliveries"
+      }
+    },
+    "event": {
+      "parcel": {
+        "name": "Parcel",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "registered": "New parcel",
+              "status_changed": "Status changed",
+              "delivered": "Delivered",
+              "delivery_time_changed": "Delivery time changed",
+              "delayed": "Delayed",
+              "pickup_deadline_soon": "Pickup deadline is near"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "Multiparcel is not set up or not loaded."
+    },
+    "invalid_number": {
+      "message": "This does not look like a tracking number."
+    },
+    "unknown_carrier": {
+      "message": "Unknown carrier. Leave it empty to let 17TRACK find it."
+    },
+    "no_such_parcel": {
+      "message": "There is no such parcel on the list."
+    },
+    "needs_microsoft": {
+      "message": "Old mails can only be read from a Microsoft mailbox: the IMAP integration cannot search."
+    }
+  },
+  "issues": {
+    "unknown_forwarder": {
+      "title": "Courier mail forwarded from an unknown address",
+      "description": "A courier mail was forwarded from {address}. If that is you, add the address to the forwarding addresses in the options of Multiparcel. If not, ignore this."
+    },
+    "ai_budget_exhausted": {
+      "title": "Daily limit of AI requests reached",
+      "description": "Multiparcel sends at most {limit} mails a day to the AI. Further mails without a rule are skipped until tomorrow."
+    },
+    "unreadable_parcel_mail": {
+      "title": "A mail from {carrier} could not be read",
+      "description": "The mail from {carrier} at {time} seems to be about a parcel, but no tracking number could be read from it. You can add the parcel with the action `multiparcel.add_parcel`."
+    },
+    "not_tracked": {
+      "title": "17TRACK does not follow a parcel",
+      "description": "17TRACK has refused the {carrier} parcel {barcode} three times. The mails of the courier are still read. The account may be full: archive some old parcels at 17TRACK."
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Add parcel",
+      "description": "Follows a parcel that no mail has told about.",
+      "fields": {
+        "tracking_number": {
+          "name": "Tracking number",
+          "description": "The number of the parcel."
+        },
+        "carrier": {
+          "name": "Carrier",
+          "description": "Name of the carrier. Leave it empty to let 17TRACK find it."
+        },
+        "name": {
+          "name": "Name",
+          "description": "What is in it or who has sent it."
+        }
+      }
+    },
+    "mark_received": {
+      "name": "Mark as received",
+      "description": "Takes a parcel off the list.",
+      "fields": {
+        "barcode": {
+          "name": "Tracking number",
+          "description": "The number of the parcel."
+        }
+      }
+    },
+    "test_parcel": {
+      "name": "Test parcel",
+      "description": "Adds an invented parcel that arrives today."
+    },
+    "read_old_mails": {
+      "name": "Read old mails",
+      "description": "Reads the courier mails of the last days from the Microsoft mailbox.",
+      "fields": {
+        "days": {
+          "name": "Days",
+          "description": "How far to go back."
+        }
+      }
+    }
+  }
+}

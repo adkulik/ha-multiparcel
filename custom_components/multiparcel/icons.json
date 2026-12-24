@@ -1,0 +1,47 @@
+{
+  "entity": {
+    "sensor": {
+      "incoming_parcels": {
+        "default": "mdi:package-variant-closed"
+      },
+      "arriving_today": {
+        "default": "mdi:truck-delivery"
+      },
+      "awaiting_pickup": {
+        "default": "mdi:locker"
+      }
+    },
+    "binary_sensor": {
+      "delivery_today": {
+        "default": "mdi:truck-outline",
+        "state": {
+          "on": "mdi:truck-delivery"
+        }
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "default": "mdi:calendar-clock"
+      }
+    },
+    "event": {
+      "parcel": {
+        "default": "mdi:package-variant"
+      }
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "service": "mdi:package-variant-plus"
+    },
+    "mark_received": {
+      "service": "mdi:check"
+    },
+    "test_parcel": {
+      "service": "mdi:test-tube"
+    },
+    "read_old_mails": {
+      "service": "mdi:email-search"
+    }
+  }
+}

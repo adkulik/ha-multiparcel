@@ -1,0 +1,234 @@
+{
+  "application_credentials": {
+    "description": "Hozz létre egy alkalmazásregisztrációt a [Microsoft Entrában]({entra_url}) a következő átirányítási URI-val: `{redirect_uri}` (típusa Web), és a delegált `Mail.Read` Microsoft Graph-engedéllyel. Kliens azonosító: az alkalmazás (ügyfél) azonosítója. Kliens titok: egy új titkos ügyfélkód értéke."
+  },
+  "config": {
+    "step": {
+      "user": {
+        "title": "Hová érkeznek a futárok levelei?",
+        "description": "Később további postafiókokat is hozzáadhatsz.",
+        "menu_options": {
+          "imap": "IMAP-postafiók (Gmail, iCloud, saját szolgáltató)",
+          "microsoft_personal": "Outlook.com, Hotmail, Live (személyes fiók)",
+          "microsoft_work": "Microsoft 365 (céges fiók)"
+        }
+      },
+      "imap": {
+        "title": "IMAP-postafiók",
+        "description": "Válaszd ki azokat a postafiókokat, amelyekre a futárok írnak.",
+        "data": {
+          "imap_entries": "Postafiókok"
+        }
+      },
+      "microsoft_work": {
+        "title": "Microsoft 365",
+        "description": "A Microsoft már nem enged jelszavas belépést, ezért ehhez saját alkalmazásregisztráció kell a Microsoftnál. Csak olvasni tudja a leveleidet.",
+        "data": {
+          "tenant": "Bérlőazonosító vagy domain"
+        }
+      },
+      "tracking": {
+        "title": "17TRACK-fiók",
+        "description": "Az élő státuszt a 17TRACK adja. Megkapja minden csomag számát és a futár nevét, mást nem. Ingyenes fiók is elég.",
+        "data": {
+          "track_email": "17TRACK e-mail-cím",
+          "track_password": "17TRACK jelszó"
+        }
+      },
+      "options": {
+        "title": "Beállítások",
+        "data": {
+          "country": "Ország",
+          "forwarders": "Címek, ahonnan futárleveleket továbbítasz",
+          "ai_task_entity": "AI a szabály nélküli levelekhez",
+          "ai_all_mail": "Az AI az ismeretlen feladók leveleit is megnézheti",
+          "show_codes": "Nyitókódok megjelenítése"
+        },
+        "data_description": {
+          "country": "Ez dönti el, mely futárok leveleit olvassák beépített szabályok.",
+          "forwarders": "Más címről továbbított levelet nem fogad el, mert abba bárki beleírhatná egy futár nevét.",
+          "ai_task_entity": "Azoknak a futárleveleknek a szövegét, amelyeket egy szabály sem tud elolvasni, ez az AI kapja meg. Hagyd üresen, ha azt szeretnéd, hogy minden levél a Home Assistantben maradjon.",
+          "ai_all_mail": "Csak IMAP-postafióknál, és csak a csomagról szólónak látszó levelekre. Ezek szövegét megkapja az AI.",
+          "show_codes": "Gondold meg, ki látja az irányítópultjaidat."
+        }
+      },
+      "reauth_microsoft": {
+        "title": "Jelentkezz be újra a Microsoftnál",
+        "description": "A Microsoft már nem fogadja el a bejelentkezést. Ha lejárt a titkos ügyfélkód, előbb hozz létre újat."
+      },
+      "reauth_tracking": {
+        "title": "Jelentkezz be újra a 17TRACK-be",
+        "description": "A 17TRACK elutasította a fiókot.",
+        "data": {
+          "track_email": "17TRACK e-mail-cím",
+          "track_password": "17TRACK jelszó"
+        }
+      },
+      "reconfigure": {
+        "title": "Microsoft-postafiók hozzáadása vagy cseréje",
+        "menu_options": {
+          "microsoft_personal": "Outlook.com, Hotmail, Live (személyes fiók)",
+          "microsoft_work": "Microsoft 365 (céges fiók)"
+        }
+      },
+      "pick_implementation": {
+        "title": "Válaszd ki az alkalmazásregisztrációt"
+      }
+    },
+    "error": {
+      "invalid_auth": "A 17TRACK nem fogadja el ezt az e-mail-címet és jelszót.",
+      "cannot_connect": "A 17TRACK nem válaszol. Próbáld meg később.",
+      "invalid_tenant": "Ez nem bérlőazonosító vagy domain."
+    },
+    "abort": {
+      "no_imap": "Előbb add hozzá a postafiókodat az IMAP integrációval, aztán gyere vissza.",
+      "single_instance_allowed": "A Multiparcel már be van állítva.",
+      "reauth_successful": "Sikerült újra bejelentkezni.",
+      "reconfigure_successful": "A postafiók hozzáadva."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Beállítások",
+        "data": {
+          "imap_entries": "IMAP-postafiókok",
+          "country": "Ország",
+          "forwarders": "Címek, ahonnan futárleveleket továbbítasz",
+          "ai_task_entity": "AI a szabály nélküli levelekhez",
+          "ai_all_mail": "Az AI az ismeretlen feladók leveleit is megnézheti",
+          "show_codes": "Nyitókódok megjelenítése"
+        },
+        "data_description": {
+          "country": "Ez dönti el, mely futárok leveleit olvassák beépített szabályok.",
+          "forwarders": "Más címről továbbított levelet nem fogad el, mert abba bárki beleírhatná egy futár nevét.",
+          "ai_task_entity": "Azoknak a futárleveleknek a szövegét, amelyeket egy szabály sem tud elolvasni, ez az AI kapja meg. Hagyd üresen, ha azt szeretnéd, hogy minden levél a Home Assistantben maradjon.",
+          "ai_all_mail": "Csak IMAP-postafióknál, és csak a csomagról szólónak látszó levelekre. Ezek szövegét megkapja az AI.",
+          "show_codes": "Gondold meg, ki látja az irányítópultjaidat."
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "incoming_parcels": {
+        "name": "Érkező csomagok",
+        "unit_of_measurement": "csomag"
+      },
+      "arriving_today": {
+        "name": "Ma érkezik",
+        "unit_of_measurement": "csomag"
+      },
+      "awaiting_pickup": {
+        "name": "Átvehető",
+        "unit_of_measurement": "csomag"
+      }
+    },
+    "binary_sensor": {
+      "delivery_today": {
+        "name": "Ma jön csomag"
+      }
+    },
+    "calendar": {
+      "deliveries": {
+        "name": "Kézbesítések"
+      }
+    },
+    "event": {
+      "parcel": {
+        "name": "Csomag",
+        "state_attributes": {
+          "event_type": {
+            "state": {
+              "registered": "Új csomag",
+              "status_changed": "Változott az állapota",
+              "delivered": "Kézbesítve",
+              "delivery_time_changed": "Változott az idősáv",
+              "delayed": "Késik",
+              "pickup_deadline_soon": "Hamarosan lejár az átvétel"
+            }
+          }
+        }
+      }
+    }
+  },
+  "exceptions": {
+    "not_loaded": {
+      "message": "A Multiparcel nincs beállítva vagy nem fut."
+    },
+    "invalid_number": {
+      "message": "Ez nem tűnik csomagszámnak."
+    },
+    "unknown_carrier": {
+      "message": "Ismeretlen futár. Hagyd üresen, és a 17TRACK megkeresi."
+    },
+    "no_such_parcel": {
+      "message": "Nincs ilyen csomag a listán."
+    },
+    "needs_microsoft": {
+      "message": "Régi leveleket csak Microsoft-postafiókból lehet beolvasni: az IMAP integráció nem tud keresni."
+    }
+  },
+  "issues": {
+    "unknown_forwarder": {
+      "title": "Ismeretlen címről továbbított futárlevél",
+      "description": "Futárlevél érkezett továbbítva a következő címről: {address}. Ha ez te vagy, vedd fel a címet a Multiparcel beállításaiban. Ha nem, hagyd figyelmen kívül."
+    },
+    "ai_budget_exhausted": {
+      "title": "Elfogyott a napi AI-keret",
+      "description": "A Multiparcel naponta legfeljebb {limit} levelet küld az AI-nak. A további, szabály nélküli leveleket holnapig kihagyja."
+    },
+    "unreadable_parcel_mail": {
+      "title": "Nem sikerült elolvasni egy levelet: {carrier}",
+      "description": "A(z) {carrier} levele ({time}) csomagról szólónak tűnik, de nem sikerült csomagszámot kiolvasni belőle. A csomagot a `multiparcel.add_parcel` művelettel veheted fel."
+    },
+    "not_tracked": {
+      "title": "A 17TRACK nem követ egy csomagot",
+      "description": "A 17TRACK háromszor elutasította a következő csomagot: {carrier}, {barcode}. A futár leveleit a Multiparcel továbbra is olvassa. Lehet, hogy megtelt a fiókod: archiválj néhány régi csomagot a 17TRACK-ben."
+    }
+  },
+  "services": {
+    "add_parcel": {
+      "name": "Csomag hozzáadása",
+      "description": "Olyan csomag követése, amelyről nem jött levél.",
+      "fields": {
+        "tracking_number": {
+          "name": "Csomagszám",
+          "description": "A csomag száma."
+        },
+        "carrier": {
+          "name": "Futár",
+          "description": "A futár neve. Üresen hagyva a 17TRACK keresi meg."
+        },
+        "name": {
+          "name": "Név",
+          "description": "Mi van benne, vagy ki küldte."
+        }
+      }
+    },
+    "mark_received": {
+      "name": "Átvettem",
+      "description": "Leveszi a csomagot a listáról.",
+      "fields": {
+        "barcode": {
+          "name": "Csomagszám",
+          "description": "A csomag száma."
+        }
+      }
+    },
+    "test_parcel": {
+      "name": "Tesztcsomag",
+      "description": "Felvesz egy kitalált, ma érkező csomagot."
+    },
+    "read_old_mails": {
+      "name": "Régi levelek beolvasása",
+      "description": "Beolvassa az elmúlt napok futárleveleit a Microsoft-postafiókból.",
+      "fields": {
+        "days": {
+          "name": "Napok",
+          "description": "Meddig menjen vissza."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+Csomagja a kézbesítőnél van
+
+Tisztelt Minta Márta!
+Csomagja a kézbesítőnél van
+Értesítjük, hogy csomagját kézbesítőnk átvette, így azt a mai napon megkíséreljük a megadott címre kézbesíteni.
+Csomag adatai
+Feladó: Minta GMBH - TESZT
+Küldeményazonosító: PNMIN00000002
+Kézbesítési cím: Mintaváros, PÉLDA UT 6.
+Árufizetési összeg: 7 500 Ft
+Kézbesítés
+Várható érkezés: 11:00-14:00 között

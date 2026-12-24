@@ -1,0 +1,17 @@
+GLS Átadópont csomaginformáció / GLS DeliveryPoints parcel information
+
+Kedves Minta Márta!
+Ezúton értesítünk, hogy partnerünk csomago(ka)t készített össze számodra. A csomago(ka)t a beérkezést követő munkanapon megkíséreljük kézbesíteni az alábbiak szerint:
+Feladó:
+Minta Bolt Kft. Csomagszám:
+1000000001
+GLS Átadópont:
+GLS Automata Minta Pláza
+1000, MINTAVÁROS, Példa utca 1.
+Utánvét összege:
+0
+Tervezett kézbesítés:
+2026. 12. 21.
+(Amennyiben partnerünk ma feladja a csomago(ka)t.)
+Üdvözlettel,
+GLS Hungary

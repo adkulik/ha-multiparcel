@@ -19,7 +19,7 @@ typing in a single tracking number.
 | `sensor.multiparcel_arriving_today` | Parcels that should come today |
 | `sensor.multiparcel_awaiting_pickup` | Parcels in lockers and shops |
 | `binary_sensor.multiparcel_delivery_today` | On if a courier should come today |
-| `event.multiparcel_parcel` | Every change: `registered`, `status_changed`, `delivered`, `delivery_time_changed`, `delayed`, `pickup_deadline_soon` |
+| `event.multiparcel_parcel` | Every change: `registered`, `status_changed`, `delivered`, `delivery_time_changed`, `delayed`, `pickup_code_received`, `pickup_deadline_soon` |
 | `calendar.multiparcel_deliveries` | Delivery windows and pickup deadlines |
 
 A dashboard card (**MultiParcel**) comes with it, in English and Hungarian. If you keep your dashboard resources in YAML, add
@@ -82,7 +82,7 @@ conditions:
   - condition: state
     entity_id: event.multiparcel_parcel
     attribute: event_type
-    state: [status_changed, delayed, pickup_deadline_soon]
+    state: [status_changed, delayed, pickup_code_received, pickup_deadline_soon]
 actions:
   - action: notify.mobile_app_your_phone
     data:

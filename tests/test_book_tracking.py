@@ -79,3 +79,17 @@ def test_identical_state_returns_none():
     book = book_with()
     book.apply_tracking(state("in_transit"), NOW)
     assert book.apply_tracking(state("in_transit"), NOW) is None
+
+
+def test_code_that_comes_after_17track_is_news_of_its_own():
+    book = book_with(status="in_transit")
+    assert book.apply_tracking(state("at_pickup_point"), NOW)[1] == ["status_changed"]
+    locker = update(status="at_pickup_point", pickup_point="Automata", pickup_code="123456")
+    assert book.apply_mail(locker, NOW)[1] == ["pickup_code_received"]
+    assert book.apply_mail(locker, NOW) is None  # and only once
+
+
+def test_code_that_comes_with_the_status_is_no_extra_news():
+    locker = update(status="at_pickup_point", pickup_code="123456")
+    assert book_with(status="in_transit").apply_mail(locker, NOW)[1] == ["status_changed"]
+    assert ParcelBook().apply_mail(locker, NOW)[1] == ["registered"]

@@ -151,6 +151,7 @@
               "delivered": "Kézbesítve",
               "delivery_time_changed": "Változott az idősáv",
               "delayed": "Késik",
+              "pickup_code_received": "Megjött a nyitókód",
               "pickup_deadline_soon": "Hamarosan lejár az átvétel"
             }
           }

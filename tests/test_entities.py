@@ -115,3 +115,13 @@ async def test_logo_of_the_carrier(hass, manager, key, code):
     await put(hass, manager, carrier_key=key)
     logo = hass.states.get(LIST).attributes["parcels"][0]["carrier_logo"]
     assert logo == (f"https://res.17track.net/asset/carrier/logo/120x120/{code}.png" if code else None)
+
+
+@pytest.mark.parametrize("options", [{"show_codes": True}])
+async def test_late_code_reaches_the_event_entity(hass, manager):
+    heard = listen(hass, "pickup_code_received")
+    await put(hass, manager, status="at_pickup_point")
+    await put(hass, manager, status="at_pickup_point", pickup_code="123456")
+    event = hass.states.get("event.multiparcel_parcel").attributes
+    assert event["event_type"] == "pickup_code_received" and event["pickup_code"] == "123456"
+    assert len(heard) == 1 and "pickup_code" not in heard[0][1]

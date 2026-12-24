@@ -125,11 +125,11 @@ def test_same_update_twice_returns_none():
     assert book.apply_mail(update(status="in_transit", sender="Minta Bolt"), NOW + timedelta(minutes=1)) is None
 
 
-def test_new_code_without_status_change_has_empty_change_list():
+def test_new_code_without_status_change_is_told():
     book = ParcelBook()
     book.apply_mail(update(status="at_pickup_point"), NOW)
     parcel, changes = book.apply_mail(update(status="at_pickup_point", pickup_code="123456"), NOW)
-    assert changes == [] and parcel["pickup_code"] == "123456"
+    assert changes == ["pickup_code_received"] and parcel["pickup_code"] == "123456"
 
 
 def test_mailboxes_accumulate():

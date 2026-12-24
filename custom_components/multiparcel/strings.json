@@ -151,6 +151,7 @@
               "delivered": "Delivered",
               "delivery_time_changed": "Delivery time changed",
               "delayed": "Delayed",
+              "pickup_code_received": "Pickup code received",
               "pickup_deadline_soon": "Pickup deadline is near"
             }
           }

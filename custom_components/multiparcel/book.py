@@ -110,6 +110,7 @@ class ParcelBook:
             changed = True
 
         window = (parcel["planned_from"], parcel["planned_to"])
+        old_code = parcel.get("pickup_code")
         was_delayed = bool(parcel.get("delayed"))
         for key in _MAIL_FIELDS:
             value = update.get(key)
@@ -122,6 +123,9 @@ class ParcelBook:
             changes.append("delivery_time_changed")
         if parcel.get("delayed") and not was_delayed:
             changes.append("delayed")
+        # 17TRACK can be quicker than the mail, but only the mail has the code
+        if parcel["status"] == STATUS_AT_PICKUP_POINT and parcel.get("pickup_code") != old_code and not changes:
+            changes.append("pickup_code_received")
 
         mailbox = update.get("mailbox")
         if mailbox and mailbox not in parcel["mailboxes"]:

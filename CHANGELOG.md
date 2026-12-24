@@ -2,6 +2,11 @@
 
 Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
 
+## 0.1.1
+
+- New event `pickup_code_received`: if 17TRACK is quicker than the courier's mail, the opening code used to arrive without a word.
+  Add it to the list of events in your notification automation.
+
 ## 0.1.0
 
 First release.

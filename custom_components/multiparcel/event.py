@@ -11,7 +11,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from .entity import MultiParcelEntity
 from .manager import ParcelManager
 
-EVENT_TYPES = ["registered", "status_changed", "delivered", "delivery_time_changed", "delayed", "pickup_deadline_soon"]
+EVENT_TYPES = ["registered", "status_changed", "delivered", "delivery_time_changed", "delayed", "pickup_code_received",
+               "pickup_deadline_soon"]
 FIELDS = ("carrier", "barcode", "sender", "status", "planned_from", "planned_to", "pickup_point", "pickup_code",
           "pickup_deadline", "url", "last_event", "mailboxes", "old_status", "new_status")
 

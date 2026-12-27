@@ -44,4 +44,7 @@ jobs:
           fi
           awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
           grep -q '[^[:space:]]' notes.md || { echo "CHANGELOG.md says nothing about $version"; exit 1; }
-          gh release create "v$version" --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md
+          # HACS installs from this file (zip_release in hacs.json), and GitHub counts its downloads. It is attached as the
+          # release is made, so that there is never a release without it.
+          (cd custom_components/multiparcel && zip -r "$GITHUB_WORKSPACE/multiparcel.zip" . -x '*__pycache__*' -x '*.pyc')
+          gh release create "v$version" multiparcel.zip --target "$GITHUB_SHA" --title "v$version" --notes-file notes.md

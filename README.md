@@ -114,7 +114,7 @@ Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.n
 1. Add this repository as a custom repository, install **MultiParcel**, and restart if you are asked to. This button opens it in
    your Marketplace (or HACS) and offers to add it:
 
-   [![Open your Home Assistant instance and open MultiParcel in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=adkulik&repository=ha-multiparcel&category=integration)
+   [![Open your Home Assistant instance and open MultiParcel in the Marketplace.](https://my.home-assistant.io/badges/marketplace_repository.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=adkulik&repository=ha-multiparcel&category=integration)
 2. **Settings → Devices & services → Add integration → MultiParcel**, or use this button:
 
    [![Open your Home Assistant instance and start setting up MultiParcel.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=multiparcel)

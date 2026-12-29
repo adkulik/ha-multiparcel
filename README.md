@@ -1,9 +1,14 @@
+<p align="center"><img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/custom_components/multiparcel/brand/icon.png" alt="MultiParcel logo" width="128"></p>
+
 # MultiParcel
 
-Parcels from your inbox, tracked by 17TRACK — an integration for Home Assistant.
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://my.home-assistant.io/redirect/marketplace_repository/?owner=adkulik&repository=ha-multiparcel&category=integration)
+[![GitHub release](https://img.shields.io/github/v/release/adkulik/ha-multiparcel)](https://github.com/adkulik/ha-multiparcel/releases)
+[![License](https://img.shields.io/github/license/adkulik/ha-multiparcel)](LICENSE)
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20Me%20a%20Coffee-adkulik-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adkulik)
+[![GitHub Sponsors](https://img.shields.io/badge/GitHub%20Sponsors-adkulik-EA4AAA?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/adkulik)
 
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor-GitHub-ea4aaa?logo=githubsponsors)](https://github.com/sponsors/adkulik)
-[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-adkulik-ffdd00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/adkulik)
+Parcels from your inbox, tracked by 17TRACK — an integration for Home Assistant.
 
 > **New.** The rules for Hungary have been tried on real mails. Couriers elsewhere are read by the AI you pick.
 
@@ -192,6 +197,13 @@ mode: queued
 
 A country is one file in `custom_components/multiparcel/carriers/`. Copy the shape of `hu.py`, add it to `carriers_for` in
 `__init__.py`, and add one invented mail and one test for every kind of mail.
+
+## Support
+
+This integration is free and will stay free. If you find it useful, you can support further development:
+
+<a href="https://buymeacoffee.com/adkulik"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me a Coffee" height="50"></a>
+<a href="https://github.com/sponsors/adkulik"><img src="https://raw.githubusercontent.com/adkulik/ha-multiparcel/main/images/github-sponsors-button.png" alt="Sponsor on GitHub" height="50"></a>
 
 ## Credits
 

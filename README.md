@@ -111,8 +111,15 @@ If you keep your dashboard resources in YAML, add `/multiparcel/multiparcel-card
 
 Needs Home Assistant 2026.11 or newer and a free [17TRACK](https://www.17track.net) account.
 
-1. Add this repository as a custom repository, install **MultiParcel**, and restart if you are asked to.
-2. **Settings → Devices & services → Add integration → MultiParcel**, and choose where the mails arrive:
+1. Add this repository as a custom repository, install **MultiParcel**, and restart if you are asked to. This button opens it in
+   your Marketplace (or HACS) and offers to add it:
+
+   [![Open your Home Assistant instance and open MultiParcel in the Marketplace.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=adkulik&repository=ha-multiparcel&category=integration)
+2. **Settings → Devices & services → Add integration → MultiParcel**, or use this button:
+
+   [![Open your Home Assistant instance and start setting up MultiParcel.](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=multiparcel)
+
+   Then choose where the mails arrive:
    - **IMAP** (Gmail, iCloud, your own provider): set up the IMAP integration of Home Assistant first. A filter that puts courier
      mails into a folder of their own works best, because IMAP only passes on the latest mail of a folder.
    - **Outlook.com**, Hotmail, Live: type the code you see into Microsoft's page and allow MultiParcel to read your mails. That

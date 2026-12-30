@@ -2,6 +2,12 @@
 
 Every version here is a release. A new version number in `manifest.json` is released by itself once all checks have passed.
 
+## 0.4.3
+
+- Fixed: a parcel that was still with the courier could show as waiting for pickup, because 17TRACK files both under "Available for
+  pickup". If its last event says that the courier has the parcel, it is now out for delivery.
+- If only 17TRACK says that a parcel can be picked up, a newer mail of the courier can now correct it to out for delivery.
+
 ## 0.4.2
 
 - README: new header (logo and one row of badges) and a Support section with Buy Me a Coffee and GitHub Sponsors. Nothing else has changed.

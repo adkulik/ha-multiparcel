@@ -42,6 +42,23 @@ async def test_status_map(profile, seventeen, theirs, ours):
     assert state.status == ours and state.raw_status == theirs
 
 
+@pytest.mark.parametrize("event", [
+    "Kiadva futárnak", "Parcel out for delivery", "A csomag a kézbesítőnél van", "Kiszállítás alatt",
+    "Shipment is out with courier for delivery", "Die Sendung wurde in das Zustellfahrzeug geladen"])
+async def test_pickup_of_17track_can_mean_out_for_delivery(profile, seventeen, event):
+    profile.packages.return_value = [package("Ready to be Picked Up", info_text=event)]
+    state = (await seventeen.async_states())["1000000001"]
+    assert state.status == "out_for_delivery" and state.raw_status == "Ready to be Picked Up"
+
+
+@pytest.mark.parametrize("event", [
+    None, "", "Csomagautomatában elhelyezve", "Ready for pickup", "Something else",
+    "Was out for delivery, now available for pickup", "A futárnál volt, átvehető a csomagponton"])
+async def test_pickup_of_17track_stays_a_pickup_otherwise(profile, seventeen, event):
+    profile.packages.return_value = [package("Ready to be Picked Up", info_text=event)]
+    assert (await seventeen.async_states())["1000000001"].status == "at_pickup_point"
+
+
 async def test_state_fields(profile, seventeen):
     profile.packages.return_value = [package(info_text=None, timestamp=None)]
     state = (await seventeen.async_states())["1000000001"]

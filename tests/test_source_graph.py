@@ -53,6 +53,7 @@ def mailbox(hass, entry, manager, graph):
 
 def locker(graph, id_="m1", when=None, folder="inbox"):
     subject, text = mail("hu/foxpost_locker.txt")
+    text = text.replace("2026-12-27", f"{ago(days=-3):%Y-%m-%d}")  # a parcel past its deadline is forgotten
     graph.messages.append(message(id_, "no-reply@foxpost.hu", subject, when, folder))
     graph.bodies[id_] = "<p>" + text.replace("\n", "</p><p>") + "</p>"
 

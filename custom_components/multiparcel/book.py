@@ -25,7 +25,8 @@ KEEP_EXPIRED = timedelta(days=2)  # after the pickup deadline: fetched without a
 _MAIL_FIELDS = ("carrier_key", "carrier", "sender", "planned_from", "planned_to", "pickup_point",
                 "pickup_code", "pickup_deadline", "cod_amount", "delayed", "source")
 _TRACK_FIELDS = ("raw_status", "last_event", "last_event_at", "location")
-_INTERNAL = ("hidden", "hidden_at", "created_at", "tracked", "ours", "tries", "warned", "quiet", "carrier_code")
+_INTERNAL = ("hidden", "hidden_at", "created_at", "tracked", "ours", "tries", "warned", "quiet", "carrier_code",
+             "guessed", "refuted")
 
 
 def _rank(status: str) -> int:
@@ -67,6 +68,25 @@ def deadline_of(parcel: dict[str, Any], now: datetime) -> datetime | None:
     return moment if moment.tzinfo else moment.replace(tzinfo=now.tzinfo)
 
 
+def _event_of(parcel: dict[str, Any]) -> list[str | None]:
+    """The last event of 17TRACK, to know it again."""
+    return [parcel["last_event"], parcel["last_event_at"]]
+
+
+def _outdates_guess(parcel: dict[str, Any], when: datetime) -> bool:
+    """Whether a mail of this time is newer than a pickup that only 17TRACK speaks of."""
+    if parcel["status"] != STATUS_AT_PICKUP_POINT or not parcel.get("guessed"):
+        return False
+    since = _moment(parcel["last_event_at"]) or _moment(parcel["updated_at"])
+    return since is None or when >= since
+
+
+def _is_of_today(state: TrackState, now: datetime, news: bool) -> bool:
+    """Whether the event is of today. Without a time, it is when we hear of it."""
+    moment = _moment(state.last_event_at)
+    return moment.astimezone(now.tzinfo).date() == now.date() if moment else news
+
+
 class ParcelBook:
     """Parcels by barcode."""
 
@@ -98,12 +118,19 @@ class ParcelBook:
             changed = True
         elif parcel["hidden"]:
             return None
+        elif update["status"] == STATUS_OUT_FOR_DELIVERY and _outdates_guess(parcel, when):
+            parcel["status"] = update["status"]
+            parcel["refuted"] = _event_of(parcel)
+            changes.append("status_changed")
+            changed = True
         elif _rank(update["status"]) > _rank(parcel["status"]):
             parcel["status"] = update["status"]
             if update["status"] != STATUS_DELIVERED:
                 changes.append("status_changed")
             changed = True
 
+        if update["status"] == STATUS_AT_PICKUP_POINT or parcel["status"] != STATUS_AT_PICKUP_POINT:
+            parcel.pop("guessed", None)
         if parcel["status"] == STATUS_DELIVERED and not parcel["delivered"]:
             parcel["delivered"], parcel["delivered_at"] = True, stamp
             changes.append("delivered")
@@ -138,7 +165,10 @@ class ParcelBook:
         return dict(parcel), changes
 
     def apply_tracking(self, state: TrackState, when: datetime) -> tuple[dict[str, Any], list[str]] | None:
-        """Merge what 17TRACK says. It never takes back what a mail has told."""
+        """Merge what 17TRACK says. It never takes back what a mail has told.
+
+        A pickup that only 17TRACK speaks of is a guess: it can mean that the courier is on the way.
+        """
         parcel = self.parcels.get(state.barcode)
         if parcel is None or parcel["hidden"]:
             return None
@@ -155,10 +185,19 @@ class ParcelBook:
             # an old "undelivered" stays on the page while the courier is already trying again
             moves = changed and old not in (STATUS_PROBLEM, STATUS_AT_PICKUP_POINT, STATUS_DELIVERED)
         else:
+            if new == STATUS_OUT_FOR_DELIVERY and not _is_of_today(state, when, changed):
+                new = STATUS_IN_TRANSIT
             moves = _rank(new) > _rank(old)  # a problem has no rank, so whatever comes next ends it
+            if new == STATUS_AT_PICKUP_POINT and parcel.get("refuted") == _event_of(parcel):
+                moves = False
+            elif new == STATUS_OUT_FOR_DELIVERY and old == STATUS_AT_PICKUP_POINT and parcel.get("guessed"):
+                moves = True
         if moves:
             parcel["status"] = new
             changed = True
+            parcel.pop("guessed", None)
+            if new == STATUS_AT_PICKUP_POINT:
+                parcel["guessed"] = True
             if new == STATUS_DELIVERED:
                 parcel["delivered"] = True
                 # some couriers tell no time; if we have not been watching, we do not know it either

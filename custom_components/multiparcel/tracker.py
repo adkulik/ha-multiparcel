@@ -5,6 +5,7 @@ import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import datetime
+import re
 from typing import Any
 
 from aiohttp import ClientSession
@@ -15,6 +16,7 @@ from .const import (
     STATUS_AT_PICKUP_POINT,
     STATUS_DELIVERED,
     STATUS_IN_TRANSIT,
+    STATUS_OUT_FOR_DELIVERY,
     STATUS_PROBLEM,
     STATUS_REGISTERED,
     STATUS_UNKNOWN,
@@ -31,6 +33,13 @@ STATUS_MAP = {
     "Delivered": STATUS_DELIVERED,
     "Expired": STATUS_UNKNOWN,
 }
+
+# 17TRACK files a parcel that is with the courier under "available for pickup" as well: only the event tells them apart.
+_WITH_COURIER = re.compile(
+    r"out for delivery|with (?:the )?(?:delivery )?courier"
+    r"|futárnak|futárnál|kézbesítőnél|(?:kiszállítás|kézbesítés) alatt"
+    r"|zustellfahrzeug", re.I)
+_WAITS = re.compile(r"(?:available|ready) for|átvehető|átvételre|abholbereit", re.I)
 
 
 class TrackerAuthError(Exception):
@@ -125,11 +134,19 @@ class SeventeenTrack:
         await self._call(lambda: self._profile.archive_package(barcode))
 
 
+def _status(package: Any) -> str:
+    status = STATUS_MAP.get(package.status, STATUS_UNKNOWN)
+    event = package.info_text or ""
+    if status == STATUS_AT_PICKUP_POINT and _WITH_COURIER.search(event) and not _WAITS.search(event):
+        return STATUS_OUT_FOR_DELIVERY
+    return status
+
+
 def _state(package: Any) -> TrackState:
     moment = package.timestamp
     return TrackState(
         barcode=package.tracking_number,
-        status=STATUS_MAP.get(package.status, STATUS_UNKNOWN),
+        status=_status(package),
         raw_status=package.status or "",
         last_event=package.info_text or "",
         last_event_at=moment.isoformat() if isinstance(moment, datetime) and moment.year > 1970 else "",
